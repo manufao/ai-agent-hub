@@ -22,8 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # gitleaks-action lists the pull request commits through the API
-      pull-requests: read
+      # gitleaks-action lists the pull request commits and comments on the
+      # pull request when it finds a secret
+      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -34,6 +35,9 @@ jobs:
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The action masks secrets (--redact) but uploads its report as an
+          # artifact kept 90 days, readable by any GitHub account on a public repo.
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
 
   dependency-scan:
     name: Dependency Scanning (pnpm audit)
@@ -64,6 +68,10 @@ jobs:
   sast-scan:
     name: SAST (Semgrep)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # upload-sarif publishes the findings to the Security tab
+      security-events: write
     container:
       image: semgrep/semgrep:latest
     steps:
@@ -76,13 +84,14 @@ jobs:
           echo "-------------------------------------------------------"
           semgrep scan --sarif --output=semgrep.sarif --config="p/security-audit" --config="p/owasp-top-ten" --config="p/typescript" --config="p/react"
 
-      - name: Upload Semgrep SARIF Artifact
-        uses: actions/upload-artifact@v7
-        if: always()
+      # Public repository: findings go to the Security tab, not to a workflow file.
+      # Dependabot and fork pull requests get a read-only token, so skip them.
+      - name: Upload Semgrep SARIF to the Security tab
+        uses: github/codeql-action/upload-sarif@v4
+        if: ${{ !cancelled() && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork != true }}
         with:
-          name: semgrep-results-${{ github.sha }}
-          path: semgrep.sarif
-          retention-days: 15
+          sarif_file: semgrep.sarif
+          category: semgrep
 
   zap-scan:
     name: OWASP ZAP Scan (DAST)
@@ -122,29 +131,18 @@ jobs:
             sleep 2
           done
 
+      # No report file on a public repository: ZAP has no SARIF output for the
+      # Security tab and an artifact is readable by any GitHub account. The alerts
+      # are listed in this step's log.
       - name: Run OWASP ZAP Baseline Scan
         run: |
-          mkdir -p security-reports
-          chmod 777 security-reports
           docker run --rm \
             --network host \
-            -v $(pwd)/security-reports:/zap/wrk:rw \
             ghcr.io/zaproxy/zaproxy:stable \
             zap-baseline.py \
             -t http://localhost:3000 \
-            -r zap-report.html \
-            -J zap-report.json \
             -I \
             || true
-          chmod 755 security-reports
-
-      - name: Upload ZAP Reports
-        uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: zap-security-reports-${{ github.sha }}
-          path: security-reports/
-          retention-days: 15
 
   security-summary:
     name: Security Summary

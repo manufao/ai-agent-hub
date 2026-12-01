@@ -16,14 +16,16 @@ concurrency:
 
 permissions:
   contents: read
-  security-events: write
-  pull-requests: write
 
 jobs:
   # Job 1: Secret Scanning with Gitleaks
   secret-scan:
     name: Secret Scanning (Gitleaks)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # gitleaks-action comments on the pull request when it finds a secret
+      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -35,6 +37,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }} # For Gitleaks Pro (optional)
+          # The action masks secrets (--redact) but uploads its report as an
+          # artifact kept 90 days, readable by any GitHub account on a public repo.
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
 
   # Job 2: Dependency Vulnerability Scanning
   dependency-scan:
@@ -70,6 +75,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+      # upload-sarif publishes the findings to the Security tab
+      security-events: write
 
     container:
       image: semgrep/semgrep:latest
@@ -78,21 +85,23 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # Skill references are workflow templates copied into other projects, never run here.
       - name: Run Semgrep scan
         run: |
-          semgrep scan --config="p/security-audit" --config="p/owasp-top-ten" --config="p/typescript" --text || true
+          semgrep scan --config="p/security-audit" --config="p/owasp-top-ten" --config="p/typescript" --exclude='.agents/skills/**/references' --text || true
 
           echo "-------------------------------------------------------"
 
-          semgrep scan --sarif --output=semgrep.sarif --config="p/security-audit" --config="p/owasp-top-ten" --config="p/typescript"
+          semgrep scan --sarif --output=semgrep.sarif --config="p/security-audit" --config="p/owasp-top-ten" --config="p/typescript" --exclude='.agents/skills/**/references'
 
-      - name: Upload Semgrep SARIF Artifact
-        uses: actions/upload-artifact@v7
-        if: always()
+      # Public repository: findings go to the Security tab, not to a workflow file.
+      # Dependabot and fork pull requests get a read-only token, so skip them.
+      - name: Upload Semgrep SARIF to the Security tab
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: ${{ !cancelled() && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork != true }}
         with:
-          name: semgrep-results-${{ github.sha }}
-          path: semgrep.sarif
-          retention-days: 15
+          sarif_file: semgrep.sarif
+          category: semgrep
 
   # Job 4: OWASP ZAP Security Scan (DAST)
   zap-scan:
@@ -138,29 +147,18 @@ jobs:
           done
           echo "✅ Server is ready!"
 
+      # No report file on a public repository: ZAP has no SARIF output for the
+      # Security tab and an artifact is readable by any GitHub account. The alerts
+      # are listed in this step's log.
       - name: Run OWASP ZAP Baseline Scan
         run: |
-          mkdir -p security-reports
-          chmod 777 security-reports
           docker run --rm \
             --network host \
-            -v $(pwd)/security-reports:/zap/wrk:rw \
             ghcr.io/zaproxy/zaproxy:stable \
             zap-baseline.py \
             -t http://localhost:3000 \
-            -r zap-report.html \
-            -J zap-report.json \
             -I \
             || true
-          chmod 755 security-reports
-
-      - name: Upload ZAP Reports
-        uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: zap-security-reports-${{ github.sha }}
-          path: security-reports/
-          retention-days: 15
 
   # Job 5: Security Summary
   security-summary:
