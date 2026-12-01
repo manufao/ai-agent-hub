@@ -18,7 +18,7 @@
     "format": "prettier \"./**\" --write --ignore-unknown",
     "format:check": "prettier \"./**\" --ignore-unknown --check",
     "security:audit": "pnpm audit --prod",
-    "security:scan": "gitleaks detect --source . -v",
+    "security:scan": "gitleaks detect --source . --redact -v",
     "security:check": "pnpm run security:audit && pnpm run security:scan && pnpm run lint",
     "test:watch": "vitest",
     "test:types": "tsc --noEmit -p tsconfig.test.json",

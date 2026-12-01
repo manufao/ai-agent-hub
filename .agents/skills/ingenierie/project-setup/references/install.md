@@ -41,7 +41,7 @@ pnpm add -D eslint-plugin-better-tailwindcss
   "test": "vitest",
   "test:ci": "vitest run --coverage",
   "security:audit": "pnpm audit --prod",
-  "security:scan": "gitleaks detect --source . -v",
+  "security:scan": "gitleaks detect --source . --redact -v",
   "prepare": "husky"
 }
 ```
@@ -98,3 +98,42 @@ Puis remplacer le contenu de `.husky/` par les trois hooks de `git-hooks/`. Gitl
   "commitlint": { "extends": ["@commitlint/config-conventional"] }
 }
 ```
+
+## Rapports de scan d'un dépôt privé
+
+L'onglet Security d'un dépôt privé demande l'offre payante GitHub Code Security. Sans elle, `security-scan.yml` garde des artefacts, avec une rétention courte (`retention-days: 3`). Dans `sast-scan`, remplacer l'étape `upload-sarif` (et retirer `security-events: write` du job) :
+
+```yaml
+- name: Upload Semgrep SARIF Artifact
+  uses: actions/upload-artifact@v7
+  if: always()
+  with:
+    name: semgrep-results-${{ github.sha }}
+    path: semgrep.sarif
+    retention-days: 3
+```
+
+Dans `zap-scan`, remplacer l'étape du scan ZAP par celle-ci, suivie de l'envoi du rapport :
+
+```yaml
+- name: Run OWASP ZAP Baseline Scan
+  run: |
+    mkdir -p security-reports
+    chmod 777 security-reports
+    docker run --rm --network host \
+      -v $(pwd)/security-reports:/zap/wrk:rw \
+      ghcr.io/zaproxy/zaproxy:stable \
+      zap-baseline.py -t http://localhost:3000 \
+      -r zap-report.html -J zap-report.json -I || true
+    chmod 755 security-reports
+
+- name: Upload ZAP Reports
+  uses: actions/upload-artifact@v7
+  if: always()
+  with:
+    name: zap-security-reports-${{ github.sha }}
+    path: security-reports/
+    retention-days: 3
+```
+
+L'artefact de `gitleaks-action` reste coupé (`GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'`) : sa rétention ne se règle pas.
