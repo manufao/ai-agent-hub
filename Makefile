@@ -31,6 +31,7 @@ security: ## Run security audit and secret scan
 	@pnpm run security:check
 
 check: ## Run all checks for this project
+	@pnpm run check:content
 	@pnpm run format:check
 	@pnpm run lint
 	@pnpm run test:types
