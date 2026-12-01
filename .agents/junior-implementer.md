@@ -42,7 +42,7 @@ Un compte rendu étape par étape : statut (FAIT ou BLOQUÉ), fichiers touchés,
 
 Pour la manière d'écrire le code et les tests, jamais pour décider ce que les plans ne fixent pas :
 
-- `project-structure`
-- `styling-conventions`
-- `react-conventions` ou `svelte-conventions`, selon la stack du projet
+- `convention-project-structure`
+- `convention-styling`
+- `convention-react` ou `convention-svelte`, selon la stack du projet
 - `convention-unit-test`

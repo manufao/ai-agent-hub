@@ -1,11 +1,11 @@
 ---
-name: project-structure
+name: convention-project-structure
 description: "À utiliser pour organiser ou relire l'arborescence d'un projet (React, Svelte, NestJS ou autre) : un fichier par responsabilité, logique sortie des vues, ressources rangées, barrel files avec mesure, nommage des fichiers."
 ---
 
 # Structure de projet
 
-Une bonne structure permet de trouver un fichier sans chercher et de modifier une partie sans en ouvrir trois autres. Règles communes à tous les frameworks. Le spécifique est dans `react-conventions`, `svelte-conventions` et `styling-conventions`.
+Une bonne structure permet de trouver un fichier sans chercher et de modifier une partie sans en ouvrir trois autres. Règles communes à tous les frameworks. Le spécifique est dans `convention-react`, `convention-svelte` et `convention-styling`.
 
 ## Quand l'utiliser
 
