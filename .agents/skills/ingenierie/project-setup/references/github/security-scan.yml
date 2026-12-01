@@ -95,6 +95,10 @@ jobs:
 
   zap-scan:
     name: OWASP ZAP Scan (DAST)
+    # The slowest job (about 2 billed minutes on a private repository): it runs
+    # on the default branch, on the weekly schedule and on demand, not on every
+    # pull request.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -159,4 +163,4 @@ jobs:
           echo "| Secret Scanning (Gitleaks) | ${{ needs.secret-scan.result == 'success' && 'Passed' || 'Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Dependency Scanning (pnpm audit) | ${{ needs.dependency-scan.result == 'success' && 'Passed' || 'Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| SAST (Semgrep) | ${{ needs.sast-scan.result == 'success' && 'Passed' || 'Failed' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| OWASP ZAP Scan (DAST) | ${{ needs.zap-scan.result == 'success' && 'Passed' || 'Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| OWASP ZAP Scan (DAST) | ${{ needs.zap-scan.result == 'success' && 'Passed' || needs.zap-scan.result == 'skipped' && 'Skipped (main, schedule and manual runs only)' || 'Failed' }} |" >> $GITHUB_STEP_SUMMARY
