@@ -24,6 +24,9 @@ La **frontière** est l'ensemble des décisions dont les prérequis sont déjà 
 
 1. Reformuler la demande en une phrase, puis dresser la liste des décisions à prendre et leurs dépendances.
 2. Chercher soi-même les faits (fichiers, code, configuration, documentation) avant de poser une question. Ne jamais demander à l'utilisateur ce qu'on peut lire dans le dépôt. Si un sous-agent est disponible, lui confier la recherche.
+   - Un fait sur des données (fichier CSV, fixture, table, configuration générée) s'établit en lisant le code qui les produit, celui qui les consomme et leur documentation. Une statistique calculée sur les données brutes reste une hypothèse tant que ce code ne l'a pas confirmée.
+   - Un fait repris d'un plan, d'un autre agent ou de la conversation se revérifie à la source avant d'être utilisé.
+   - Chaque fait cite sa source : fichier et ligne.
 3. Poser toute la frontière en un seul tour : numéroter les questions et donner pour chacune la réponse recommandée. Une question qui dépend d'une autre question encore ouverte dans le même tour attend le tour suivant.
 4. Attendre les réponses. Ne pas enchaîner avec des suppositions.
 5. Recalculer la frontière : les décisions tranchées débloquent celles qui en dépendaient. Poser le tour suivant.
