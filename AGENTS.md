@@ -14,7 +14,8 @@ Before adding an agent or a skill, read `examples/create-skill-or-agent/SKILL.md
 ## Useful commands
 
 - `pnpm run start:dev` — dev server (CSS build + hot reload)
-- `make check` — format, lint, type-check, tests with coverage (100% required), build. This is the CI gate; make it pass before any PR
+- `make check` — content coherence, format, lint, type-check, tests with coverage (100% required), build. This is the CI gate; make it pass before any PR
+- `pnpm run check:content` — content coherence (wrappers, skill headers, `.claude/skills/` links) and size checks; run it after adding or renaming an agent or a skill
 - `pnpm test:watch` — tests in watch mode
 
 ## Conventions

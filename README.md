@@ -81,7 +81,8 @@ Once the server is running:
 
 ### Other Available Commands
 
-- `make check` - Run every CI check (format, lint, types, coverage, build, audit)
+- `make check` - Run every CI check (content coherence, format, lint, types, coverage, build, audit)
+- `pnpm run check:content` - Check content coherence: every persona has its five wrappers, wrappers point to their persona, skill headers match their folder, `.claude/skills/` links resolve (also run by `make check` and CI)
 - `make up` - Start Docker development environment
 - `make down` - Stop Docker environment
 - `make clean` - Clean Docker volumes
