@@ -1,174 +1,118 @@
-import { readdirSync, readFileSync } from 'fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'fs'
 import { join } from 'path'
 import { isPersonaFile } from './agents.js'
-import { isFile, listEntries, unterminatedFrontmatterProblem } from './coherence-shared.js'
-import { hasUnterminatedFrontmatter, opensFrontmatter, parseFrontmatter } from './frontmatter.js'
+import { hasUnterminatedFrontmatter, parseFrontmatter } from './frontmatter.js'
 
-export interface AgentsCheck {
-  problems: string[]
-  personas: number
-}
-
-interface Wrapper {
-  tool: string
-  dir: string
-  extension: string
-  layout: 'flat' | 'folder'
-  format: 'yaml' | 'toml'
-  requiresName: boolean
-  guide: string
-}
-
-interface DescribedWrapper {
-  path: string
-  description: string
-}
-
-interface WrapperCheck {
-  problems: string[]
-  described?: DescribedWrapper
-}
-
-interface FoundWrapper {
-  persona: string
-  path: string
-}
-
-const GUIDES_DIR = 'examples/create-skill-or-agent/references'
-
-const WRAPPERS: Wrapper[] = [
-  {
-    tool: 'Claude Code',
-    dir: '.claude/agents',
-    extension: '.md',
-    layout: 'flat',
-    format: 'yaml',
-    requiresName: true,
-    guide: 'how-use-agent-in-claude.md',
-  },
-  {
-    tool: 'Codex CLI',
-    dir: '.codex/agents',
-    extension: '.toml',
-    layout: 'flat',
-    format: 'toml',
-    requiresName: true,
-    guide: 'how-use-agent-in-codex.md',
-  },
-  {
-    tool: 'Cursor',
-    dir: '.cursor/rules',
-    extension: '.mdc',
-    layout: 'flat',
-    format: 'yaml',
-    requiresName: false,
-    guide: 'how-use-agent-in-cursor.md',
-  },
-  {
-    tool: 'opencode',
-    dir: '.opencode/agents',
-    extension: '.md',
-    layout: 'flat',
-    format: 'yaml',
-    requiresName: false,
-    guide: 'how-use-agent-in-opencode.md',
-  },
+const WRAPPERS = [
+  { tool: 'Claude Code', dir: '.claude/agents', suffix: '.md', toml: false, needsName: true, guide: 'claude' },
+  { tool: 'Codex CLI', dir: '.codex/agents', suffix: '.toml', toml: true, needsName: true, guide: 'codex' },
+  { tool: 'Cursor', dir: '.cursor/rules', suffix: '.mdc', toml: false, needsName: false, guide: 'cursor' },
+  { tool: 'opencode', dir: '.opencode/agents', suffix: '.md', toml: false, needsName: false, guide: 'opencode' },
   {
     tool: 'Antigravity',
     dir: '.agents/agents',
-    extension: '',
-    layout: 'folder',
-    format: 'yaml',
-    requiresName: true,
-    guide: 'how-use-agent-in-antigravity.md',
+    suffix: '/agent.md',
+    toml: false,
+    needsName: true,
+    guide: 'antigravity',
   },
 ]
 
-const SYNCABLE_PERSONA_NAME = /^[A-Za-z0-9_-]+$/
-const REQUIRED_SECTIONS = ['Périmètre', 'Hors périmètre', 'Processus', 'Contrat de sortie']
+const SECTIONS = ['Périmètre', 'Hors périmètre', 'Processus', 'Contrat de sortie']
 const PERSONA_REFERENCE = /\.agents\/([A-Za-z0-9_-]+)\.md/
-const DEVELOPER_INSTRUCTIONS_BLOCK = /^developer_instructions\s*=\s*"""[\s\S]*?"""/m
+const DEVELOPER_INSTRUCTIONS = /^developer_instructions\s*=\s*"""[\s\S]*?"""/m
 const SYNC_FRONTMATTER = /^---\n[\s\S]*?\n---\n/
 const SYNC_SCRIPTS_DIR = 'scripts/sync-agents'
-const SYNCED_WRAPPERS_DIR = /^SRC="\$ROOT\/([^"]+)"$/m
+export const OPENS_FRONTMATTER = /^---\r?\n/
 
-export function checkAgents(root: string): AgentsCheck {
-  const personas = listPersonas(root)
+export function listEntries(dir: string, kind: 'file' | 'directory' | 'any'): string[] {
+  if (!existsSync(dir)) {
+    return []
+  }
+
+  return readdirSync(dir, { withFileTypes: true })
+    .filter(entry => kind === 'any' || (kind === 'file' ? entry.isFile() : entry.isDirectory()))
+    .map(entry => entry.name)
+    .sort((a, b) => a.localeCompare(b))
+}
+
+export function isFile(path: string): boolean {
+  return statSync(path, { throwIfNoEntry: false })?.isFile() === true
+}
+
+export function unterminatedFrontmatter(path: string): string {
+  return `${path} : en-tête ouvert par --- mais jamais fermé. Ajoutez la ligne --- qui le ferme.`
+}
+
+export function checkAgents(root: string): { problems: string[]; personas: number } {
+  const personas = readdirSync(join(root, '.agents'), { withFileTypes: true })
+    .filter(isPersonaFile)
+    .map(entry => entry.name.replace(/\.md$/, ''))
+    .sort((a, b) => a.localeCompare(b))
+
   return {
     problems: [
-      ...checkWrappersMatchSyncScripts(root),
+      ...checkSyncScripts(root),
       ...personas.flatMap(persona => checkPersona(root, persona)),
-      ...personas.flatMap(persona => checkWrappersOf(root, persona)),
+      ...personas.flatMap(persona => checkWrappers(root, persona)),
       ...checkWrappersWithoutPersona(root, new Set(personas)),
     ],
     personas: personas.length,
   }
 }
 
-function checkWrappersMatchSyncScripts(root: string): string[] {
-  const synced = listSyncedWrapperDirs(root)
-  const checkedDirs = new Set(WRAPPERS.map(wrapper => wrapper.dir))
-  const syncedDirs = new Set(synced.map(script => script.dir))
+function checkSyncScripts(root: string): string[] {
+  const synced = listEntries(join(root, SYNC_SCRIPTS_DIR), 'file')
+    .filter(file => file.endsWith('.sh'))
+    .flatMap(file => {
+      const dir = /^SRC="\$ROOT\/([^"]+)"$/m.exec(readFileSync(join(root, SYNC_SCRIPTS_DIR, file), 'utf-8'))?.[1]
+      return dir === undefined ? [] : [{ path: `${SYNC_SCRIPTS_DIR}/${file}`, dir }]
+    })
 
   return [
     ...synced
-      .filter(script => !checkedDirs.has(script.dir))
+      .filter(script => !WRAPPERS.some(wrapper => wrapper.dir === script.dir))
       .map(
         script =>
           `${script.path} : installe les wrappers de ${script.dir}, que la vérification de cohérence ne connaît pas. Ajoutez cet outil à WRAPPERS dans src/content/coherence-agents.ts.`,
       ),
-    ...WRAPPERS.filter(wrapper => !syncedDirs.has(wrapper.dir)).map(
+    ...WRAPPERS.filter(wrapper => !synced.some(script => script.dir === wrapper.dir)).map(
       wrapper =>
         `src/content/coherence-agents.ts : l'outil ${wrapper.tool} (${wrapper.dir}) n'est installé par aucun script de ${SYNC_SCRIPTS_DIR}/. Retirez-le de WRAPPERS, ou ajoutez son script de synchronisation.`,
     ),
   ]
 }
 
-function listSyncedWrapperDirs(root: string): { path: string; dir: string }[] {
-  return listEntries(join(root, SYNC_SCRIPTS_DIR), 'file')
-    .filter(file => file.endsWith('.sh'))
-    .flatMap(file => {
-      const path = `${SYNC_SCRIPTS_DIR}/${file}`
-      const dir = SYNCED_WRAPPERS_DIR.exec(readFileSync(join(root, path), 'utf-8'))?.[1]
-      return dir === undefined ? [] : [{ path, dir }]
-    })
-}
-
-function listPersonas(root: string): string[] {
-  return readdirSync(join(root, '.agents'), { withFileTypes: true })
-    .filter(isPersonaFile)
-    .map(entry => entry.name.replace(/\.md$/, ''))
-    .sort((a, b) => a.localeCompare(b))
-}
-
 function checkPersona(root: string, persona: string): string[] {
   const path = `.agents/${persona}.md`
   const raw = readFileSync(join(root, path), 'utf-8')
-  const invalidName = `${path} : nom de persona invalide (lettres, chiffres, - et _ uniquement), scripts/sync-agents.sh ne la trouverait pas. Renommez le fichier.`
-  const tripleApostrophe = `${path} : contient ''' (triple apostrophe), ce qui casse le wrapper Codex installé par scripts/sync-agents.sh. Remplacez ces apostrophes.`
-
   return [
-    ...(SYNCABLE_PERSONA_NAME.test(persona) ? [] : [invalidName]),
-    ...checkSyncableFrontmatter(path, raw),
-    ...REQUIRED_SECTIONS.filter(section => !hasSection(raw, section)).map(
+    ...(/^[A-Za-z0-9_-]+$/.test(persona)
+      ? []
+      : [
+          `${path} : nom de persona invalide (lettres, chiffres, - et _ uniquement), scripts/sync-agents.sh ne la trouverait pas. Renommez le fichier.`,
+        ]),
+    ...(OPENS_FRONTMATTER.test(raw) ? checkSyncFrontmatter(path, raw) : []),
+    ...SECTIONS.filter(section => !new RegExp(`^## ${section}[ \\t]*\\r?$`, 'm').test(raw)).map(
       section =>
         `${path} : section « ## ${section} » absente. Ajoutez-la : les wrappers demandent d'appliquer le Périmètre, le Hors périmètre, le Processus et le Contrat de sortie.`,
     ),
-    ...(withoutSyncFrontmatter(raw).includes("'''") ? [tripleApostrophe] : []),
+    ...(raw.replace(SYNC_FRONTMATTER, '').includes("'''")
+      ? [
+          `${path} : contient ''' (triple apostrophe), ce qui casse le wrapper Codex installé par scripts/sync-agents.sh. Remplacez ces apostrophes.`,
+        ]
+      : []),
   ]
 }
 
-function checkSyncableFrontmatter(path: string, raw: string): string[] {
-  if (!opensFrontmatter(raw)) {
-    return []
-  }
+function checkSyncFrontmatter(path: string, raw: string): string[] {
   if (raw.includes('\r\n')) {
     return [
       `${path} : fins de ligne Windows (CRLF), que scripts/sync-agents.sh ne reconnaît pas. Convertissez le fichier en fins de ligne Unix (LF).`,
     ]
   }
   if (hasUnterminatedFrontmatter(raw)) {
-    return [unterminatedFrontmatterProblem(path)]
+    return [unterminatedFrontmatter(path)]
   }
   if (!SYNC_FRONTMATTER.test(raw)) {
     return [
@@ -179,148 +123,99 @@ function checkSyncableFrontmatter(path: string, raw: string): string[] {
   return []
 }
 
-function withoutSyncFrontmatter(raw: string): string {
-  return raw.replace(SYNC_FRONTMATTER, '')
-}
+function checkWrappers(root: string, persona: string): string[] {
+  const problems: string[] = []
+  const described: { path: string; description: string }[] = []
 
-function hasSection(markdown: string, title: string): boolean {
-  return new RegExp(`^## ${title}[ \\t]*\\r?$`, 'm').test(markdown)
-}
+  for (const wrapper of WRAPPERS) {
+    const path = `${wrapper.dir}/${persona}${wrapper.suffix}`
+    const guide = `examples/create-skill-or-agent/references/how-use-agent-in-${wrapper.guide}.md`
+    if (!isFile(join(root, path))) {
+      problems.push(
+        `${path} : wrapper ${wrapper.tool} manquant pour la persona .agents/${persona}.md. Créez-le d'après ${guide}.`,
+      )
+      continue
+    }
 
-function checkWrappersOf(root: string, persona: string): string[] {
-  const checks = WRAPPERS.map(wrapper => checkWrapper(root, wrapper, persona))
-  const described = checks.flatMap(check => (check.described ? [check.described] : []))
-  return [...checks.flatMap(check => check.problems), ...checkSameDescription(described)]
-}
+    const raw = readFileSync(join(root, path), 'utf-8')
+    let headerProblems: string[]
+    if (wrapper.toml) {
+      headerProblems = DEVELOPER_INSTRUCTIONS.test(raw)
+        ? []
+        : [
+            `${path} : bloc developer_instructions = """ … """ introuvable, scripts/sync-agents.sh ne pourrait pas y insérer la persona. Rétablissez-le (voir ${guide}).`,
+          ]
+    } else if (OPENS_FRONTMATTER.test(raw)) {
+      headerProblems = checkSyncFrontmatter(path, raw)
+    } else {
+      headerProblems = [
+        `${path} : en-tête YAML absent, scripts/sync-agents.sh s'arrêterait. Commencez le fichier par un bloc --- contenant description (voir ${guide}).`,
+      ]
+    }
+    problems.push(...headerProblems)
 
-function checkWrapper(root: string, wrapper: Wrapper, persona: string): WrapperCheck {
-  const path = wrapperPath(wrapper, persona)
-  if (!isFile(join(root, path))) {
-    return {
-      problems: [
-        `${path} : wrapper ${wrapper.tool} manquant pour la persona .agents/${persona}.md. Créez-le d'après ${guidePath(wrapper)}.`,
-      ],
+    const referenced = PERSONA_REFERENCE.exec(raw)?.[1]
+    if (referenced === undefined) {
+      problems.push(
+        `${path} : ne référence aucune persona, scripts/sync-agents.sh s'arrêterait. Ajoutez la consigne de lecture de .agents/${persona}.md.`,
+      )
+    } else if (referenced !== persona) {
+      problems.push(
+        `${path} : référence .agents/${referenced}.md au lieu de .agents/${persona}.md. Corrigez le chemin.`,
+      )
+    }
+    if (!wrapper.toml && headerProblems.length > 0) {
+      continue
+    }
+
+    const fields: { name?: string; description?: string } = wrapper.toml
+      ? { name: readTomlString(raw, 'name'), description: readTomlString(raw, 'description') }
+      : parseFrontmatter(raw).data
+    const expectedName = wrapper.toml ? `name = "${persona}"` : `name: ${persona}`
+    if (wrapper.needsName && !fields.name) {
+      problems.push(`${path} : name absent. Ajoutez ${expectedName}.`)
+    } else if (wrapper.needsName && fields.name !== persona) {
+      problems.push(
+        `${path} : name « ${fields.name} » différent du nom du fichier « ${persona} ». Remplacez-le par ${expectedName}.`,
+      )
+    }
+    if (fields.description) {
+      described.push({ path, description: fields.description })
+    } else {
+      problems.push(
+        `${path} : description absente ou vide. Renseignez la même description que les autres wrappers de l'agent.`,
+      )
     }
   }
 
-  const raw = readFileSync(join(root, path), 'utf-8')
-  const headerProblems = checkWrapperHeader(wrapper, path, raw)
-  const problems = [...headerProblems, ...checkPersonaReference(path, raw, persona)]
-  const fieldsReadable = wrapper.format === 'toml' || headerProblems.length === 0
-  if (!fieldsReadable) {
-    return { problems }
-  }
-
-  const { name, description } = readWrapperFields(wrapper, raw)
-  problems.push(...checkWrapperName(wrapper, path, name, persona))
-  if (!description) {
+  const [reference, ...others] = described
+  for (const other of others.filter(wrapper => wrapper.description !== reference.description)) {
     problems.push(
-      `${path} : description absente ou vide. Renseignez la même description que les autres wrappers de l'agent.`,
+      `${other.path} : description différente de celle de ${reference.path}. Recopiez-la à l'identique : un agent a la même description dans tous les outils.`,
     )
-    return { problems }
   }
 
-  return { problems, described: { path, description } }
-}
-
-function wrapperPath(wrapper: Wrapper, persona: string): string {
-  return wrapper.layout === 'folder'
-    ? `${wrapper.dir}/${persona}/agent.md`
-    : `${wrapper.dir}/${persona}${wrapper.extension}`
-}
-
-function guidePath(wrapper: Wrapper): string {
-  return `${GUIDES_DIR}/${wrapper.guide}`
-}
-
-function checkWrapperHeader(wrapper: Wrapper, path: string, raw: string): string[] {
-  if (wrapper.format === 'toml') {
-    return DEVELOPER_INSTRUCTIONS_BLOCK.test(raw)
-      ? []
-      : [
-          `${path} : bloc developer_instructions = """ … """ introuvable, scripts/sync-agents.sh ne pourrait pas y insérer la persona. Rétablissez-le (voir ${guidePath(wrapper)}).`,
-        ]
-  }
-  if (!opensFrontmatter(raw)) {
-    return [
-      `${path} : en-tête YAML absent, scripts/sync-agents.sh s'arrêterait. Commencez le fichier par un bloc --- contenant description (voir ${guidePath(wrapper)}).`,
-    ]
-  }
-
-  return checkSyncableFrontmatter(path, raw)
-}
-
-function checkPersonaReference(path: string, raw: string, persona: string): string[] {
-  const referenced = PERSONA_REFERENCE.exec(raw)?.[1]
-  if (referenced === undefined) {
-    return [
-      `${path} : ne référence aucune persona, scripts/sync-agents.sh s'arrêterait. Ajoutez la consigne de lecture de .agents/${persona}.md.`,
-    ]
-  }
-  if (referenced !== persona) {
-    return [`${path} : référence .agents/${referenced}.md au lieu de .agents/${persona}.md. Corrigez le chemin.`]
-  }
-
-  return []
-}
-
-function readWrapperFields(wrapper: Wrapper, raw: string): { name?: string; description?: string } {
-  if (wrapper.format === 'toml') {
-    return { name: readTomlString(raw, 'name'), description: readTomlString(raw, 'description') }
-  }
-
-  const { data } = parseFrontmatter(raw)
-  return { name: data.name, description: data.description }
+  return problems
 }
 
 function readTomlString(raw: string, key: string): string | undefined {
   return new RegExp(`^${key}\\s*=\\s*"(.*)"\\s*$`, 'm').exec(raw)?.[1]
 }
 
-function checkWrapperName(wrapper: Wrapper, path: string, name: string | undefined, persona: string): string[] {
-  if (!wrapper.requiresName) {
-    return []
-  }
-
-  const expected = wrapper.format === 'toml' ? `name = "${persona}"` : `name: ${persona}`
-  if (!name) {
-    return [`${path} : name absent. Ajoutez ${expected}.`]
-  }
-  if (name !== persona) {
-    return [`${path} : name « ${name} » différent du nom du fichier « ${persona} ». Remplacez-le par ${expected}.`]
-  }
-
-  return []
-}
-
-function checkSameDescription(described: DescribedWrapper[]): string[] {
-  const [reference, ...others] = described
-  return others
-    .filter(wrapper => wrapper.description !== reference.description)
-    .map(
-      wrapper =>
-        `${wrapper.path} : description différente de celle de ${reference.path}. Recopiez-la à l'identique : un agent a la même description dans tous les outils.`,
-    )
-}
-
 function checkWrappersWithoutPersona(root: string, personas: Set<string>): string[] {
-  return WRAPPERS.flatMap(wrapper =>
-    listWrappers(root, wrapper)
-      .filter(found => !personas.has(found.persona))
+  return WRAPPERS.flatMap(wrapper => {
+    const dir = join(root, wrapper.dir)
+    const found = wrapper.suffix.startsWith('/')
+      ? listEntries(dir, 'directory').map(name => ({ persona: name, path: `${wrapper.dir}/${name}/` }))
+      : listEntries(dir, 'file')
+          .filter(file => file.endsWith(wrapper.suffix))
+          .map(file => ({ persona: file.slice(0, -wrapper.suffix.length), path: `${wrapper.dir}/${file}` }))
+
+    return found
+      .filter(wrapperFound => !personas.has(wrapperFound.persona))
       .map(
-        found =>
-          `${found.path} : aucune persona .agents/${found.persona}.md ne correspond à ce wrapper ${wrapper.tool}. Créez la persona ou supprimez le wrapper.`,
-      ),
-  )
-}
-
-function listWrappers(root: string, wrapper: Wrapper): FoundWrapper[] {
-  const dir = join(root, wrapper.dir)
-  if (wrapper.layout === 'folder') {
-    return listEntries(dir, 'directory').map(persona => ({ persona, path: `${wrapper.dir}/${persona}/` }))
-  }
-
-  return listEntries(dir, 'file')
-    .filter(file => file.endsWith(wrapper.extension))
-    .map(file => ({ persona: file.slice(0, -wrapper.extension.length), path: `${wrapper.dir}/${file}` }))
+        wrapperFound =>
+          `${wrapperFound.path} : aucune persona .agents/${wrapperFound.persona}.md ne correspond à ce wrapper ${wrapper.tool}. Créez la persona ou supprimez le wrapper.`,
+      )
+  })
 }
