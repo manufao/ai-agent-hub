@@ -1,5 +1,5 @@
 ---
-name: unit-testing-conventions
+name: convention-unit-test
 description: "À utiliser pour écrire ou relire des tests unitaires et de composants (Vitest, Testing Library, React ou Svelte) : structure Given/When/Then, sélecteurs, mocks, i18n, couverture et workflow de vérification."
 ---
 

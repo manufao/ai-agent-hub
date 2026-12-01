@@ -44,5 +44,5 @@ Les options comparées, la recommandation motivée, les décisions confirmées (
 - `requirements-grilling`
 - `docs-plans`
 - `project-setup`, au démarrage d'un projet ou pour un projet sans outillage
-- `project-structure`
-- `svelte-conventions`, pour une application SvelteKit
+- `convention-project-structure`
+- `convention-svelte`, pour une application SvelteKit

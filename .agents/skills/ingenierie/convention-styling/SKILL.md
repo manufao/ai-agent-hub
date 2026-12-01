@@ -1,5 +1,5 @@
 ---
-name: styling-conventions
+name: convention-styling
 description: "À utiliser pour écrire ou relire le style d'une interface (Tailwind CSS, CSS, SCSS) : pas de style inline, tokens de thème, classes dynamiques, pièges de Tailwind 4, emplacement des feuilles de style."
 ---
 

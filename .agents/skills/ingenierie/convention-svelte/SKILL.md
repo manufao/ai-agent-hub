@@ -1,11 +1,11 @@
 ---
-name: svelte-conventions
-description: "À utiliser pour écrire, relire ou valider du code Svelte 5 / SvelteKit : runes ($state, $derived, $effect, $props), interface Props, événements, absence de syntaxe Svelte 4, vérification par svelte-check et ESLint, choix de la structure d'un projet SvelteKit. Complète project-structure et styling-conventions."
+name: convention-svelte
+description: "À utiliser pour écrire, relire ou valider du code Svelte 5 / SvelteKit : runes ($state, $derived, $effect, $props), interface Props, événements, absence de syntaxe Svelte 4, vérification par svelte-check et ESLint, choix de la structure d'un projet SvelteKit. Complète convention-project-structure et convention-styling."
 ---
 
 # Conventions Svelte 5
 
-Ce qui est propre à Svelte 5. Dossiers et barrels : `project-structure`. Style : `styling-conventions`.
+Ce qui est propre à Svelte 5. Dossiers et barrels : `convention-project-structure`. Style : `convention-styling`.
 
 ## Quand l'utiliser
 
@@ -55,7 +55,7 @@ Pour choisir :
 
 1. Lire le composant et ceux qui l'utilisent.
 2. Passer les règles, en consultant la doc officielle si une API n'est pas certaine.
-3. Appliquer aussi `project-structure` et `styling-conventions`.
+3. Appliquer aussi `convention-project-structure` et `convention-styling`.
 4. Lancer les commandes du projet, en général `pnpm run format`, `pnpm run lint` et `pnpm run check`. Toutes doivent passer.
 
 ## Format de sortie
