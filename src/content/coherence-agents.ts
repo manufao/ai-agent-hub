@@ -1,6 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'fs'
 import { join } from 'path'
-import { isPersonaFile } from './agents.js'
 import { hasUnterminatedFrontmatter, parseFrontmatter } from './frontmatter.js'
 
 const WRAPPERS = [
@@ -46,7 +45,7 @@ export function unterminatedFrontmatter(path: string): string {
 
 export function checkAgents(root: string): { problems: string[]; personas: number } {
   const personas = readdirSync(join(root, '.agents'), { withFileTypes: true })
-    .filter(isPersonaFile)
+    .filter(entry => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md')
     .map(entry => entry.name.replace(/\.md$/, ''))
     .sort((a, b) => a.localeCompare(b))
 
