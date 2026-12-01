@@ -59,10 +59,10 @@ describe('agentFilePath', () => {
 describe('skillFilePath', () => {
   it('should return the SKILL.md file of the skill under its category directory', () => {
     // When
-    const path = skillFilePath('ingenierie', 'unit-testing-conventions')
+    const path = skillFilePath('ingenierie', 'convention-unit-test')
 
     // Then
-    expect(path).toBe(join(skillsDir, 'ingenierie', 'unit-testing-conventions', 'SKILL.md'))
+    expect(path).toBe(join(skillsDir, 'ingenierie', 'convention-unit-test', 'SKILL.md'))
   })
 })
 

@@ -45,4 +45,4 @@ Pour la manière d'écrire le code et les tests, jamais pour décider ce que les
 - `project-structure`
 - `styling-conventions`
 - `react-conventions` ou `svelte-conventions`, selon la stack du projet
-- `unit-testing-conventions`
+- `convention-unit-test`
