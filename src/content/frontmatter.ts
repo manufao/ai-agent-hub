@@ -59,11 +59,7 @@ export function parseFrontmatter(raw: string): ParsedFrontmatter {
   return { data, content: raw.slice(match[0].length) }
 }
 
-export function opensFrontmatter(raw: string): boolean {
-  return /^---\r?\n/.test(raw)
-}
-
 /** True when the text opens a frontmatter block with `---` but never closes it. */
 export function hasUnterminatedFrontmatter(raw: string): boolean {
-  return opensFrontmatter(raw) && !FRONTMATTER_BLOCK.test(raw)
+  return /^---\r?\n/.test(raw) && !FRONTMATTER_BLOCK.test(raw)
 }
