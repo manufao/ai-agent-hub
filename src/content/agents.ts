@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from 'fs'
+import { readdirSync, statSync, type Dirent } from 'fs'
 import { agentFilePath, agentsDir, isSafeSegment } from './paths.js'
 import { parseFrontmatter } from './frontmatter.js'
 import { extractSummary, extractTitle } from './markdown.js'
@@ -52,13 +52,17 @@ function readAgent(slug: string, raw: string): Agent {
   }
 }
 
+export function isPersonaFile(entry: Pick<Dirent, 'name' | 'isFile'>): boolean {
+  return entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md'
+}
+
 /**
  * Lists every agent persona directly under `.agents/` (flat `<slug>.md` files, README.md excluded),
  * grouped by the `group` frontmatter field and ordered by `order` inside each group.
  */
 export function listAgents(): AgentSummary[] {
   return readdirSync(agentsDir, { withFileTypes: true })
-    .filter(entry => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md')
+    .filter(isPersonaFile)
     .map(entry => {
       const slug = entry.name.replace(/\.md$/, '')
       const filePath = agentFilePath(slug)
