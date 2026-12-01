@@ -1,11 +1,11 @@
 ---
-name: react-conventions
-description: "À utiliser pour écrire, relire ou refactorer du code React (avec TypeScript) : découpage en composants, hooks, état, effets, props et compatibilité avec le Fast Refresh de Vite. Complète project-structure et styling-conventions."
+name: convention-react
+description: "À utiliser pour écrire, relire ou refactorer du code React (avec TypeScript) : découpage en composants, hooks, état, effets, props et compatibilité avec le Fast Refresh de Vite. Complète convention-project-structure et convention-styling."
 ---
 
 # Conventions React
 
-Ce skill couvre ce qui est propre à React. L'organisation des dossiers et les barrel files sont dans `project-structure`, le style dans `styling-conventions`.
+Ce skill couvre ce qui est propre à React. L'organisation des dossiers et les barrel files sont dans `convention-project-structure`, le style dans `convention-styling`.
 
 ## Quand l'utiliser
 
@@ -44,7 +44,7 @@ Ce skill couvre ce qui est propre à React. L'organisation des dossiers et les b
 
 1. Lire le composant et ceux qui l'utilisent avant de le modifier.
 2. Passer les règles ci-dessus et noter chaque écart avec le fichier et la ligne.
-3. Appliquer aussi `project-structure` pour l'emplacement des fichiers et `styling-conventions` pour le style.
+3. Appliquer aussi `convention-project-structure` pour l'emplacement des fichiers et `convention-styling` pour le style.
 4. Vérifier avec le build du projet (type-check compris) et le lint s'il existe.
 
 ## Format de sortie
