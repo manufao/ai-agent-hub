@@ -1,7 +1,7 @@
 ---
 name: gatekeeper-done
 description: "Quality gate : contrôle la Definition of Done avant merge ou livraison"
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Skill, Bash
 model: sonnet
 effort: medium
 ---

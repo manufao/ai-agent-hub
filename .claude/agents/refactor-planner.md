@@ -1,7 +1,7 @@
 ---
 name: refactor-planner
 description: "Expert refactoring : plan de refactoring progressif et peu risqué à partir d'une dette identifiée"
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, Skill
 model: sonnet
 effort: high
 ---
