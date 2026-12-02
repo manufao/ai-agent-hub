@@ -46,8 +46,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # GitHub Actions cannot retry a `uses:` step: a slow or failed first
+      # install (npm registry hiccup) gives way to a second attempt.
       - name: Setup pnpm
+        id: setup-pnpm
         uses: pnpm/action-setup@v6
+        continue-on-error: true
+        timeout-minutes: 2
+
+      - name: Setup pnpm (retry)
+        if: steps.setup-pnpm.outcome == 'failure'
+        uses: pnpm/action-setup@v6
+        timeout-minutes: 5
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -104,8 +114,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # GitHub Actions cannot retry a `uses:` step: a slow or failed first
+      # install (npm registry hiccup) gives way to a second attempt.
       - name: Setup pnpm
+        id: setup-pnpm
         uses: pnpm/action-setup@v6
+        continue-on-error: true
+        timeout-minutes: 2
+
+      - name: Setup pnpm (retry)
+        if: steps.setup-pnpm.outcome == 'failure'
+        uses: pnpm/action-setup@v6
+        timeout-minutes: 5
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
