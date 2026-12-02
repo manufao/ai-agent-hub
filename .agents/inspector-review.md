@@ -42,4 +42,4 @@ Les remarques triées par gravité, chacune avec fichier, zone, raison et correc
 
 ## Skills associés
 
-`code-review-checklist`, `security-audit`, `maintainability-review`, `convention-project-structure`, `convention-styling`, `convention-react` ou `convention-svelte` selon la stack, `convention-accessibility` pour une interface, `convention-unit-test` pour les fichiers de test.
+`code-review-checklist`, `security-audit`, `maintainability-review`, `convention-project-structure`, `convention-styling`, `convention-react` ou `convention-svelte` selon la stack, `convention-accessibility` pour une interface, `accessibility-audit` pour un audit RGAA, `convention-unit-test` pour les fichiers de test.
