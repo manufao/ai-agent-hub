@@ -12,6 +12,9 @@ permission:
     "git diff*": allow
     "git log*": allow
     "git status*": allow
+    "git push*": deny
+    "gh pr create*": deny
+    "glab mr create*": deny
 ---
 
 Lis et applique la persona définie dans `.agents/gatekeeper-done.md` avant de faire quoi que ce soit d'autre. Respecte exactement son Périmètre, son Hors périmètre, son Processus et son Contrat de sortie.

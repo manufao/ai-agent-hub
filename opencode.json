@@ -5,23 +5,43 @@
       "model": "ollama/qwen3-coder:30b",
       "permission": {
         "edit": "ask",
-        "bash": "ask"
+        "bash": {
+          "*": "ask",
+          "git push*": "deny",
+          "gh pr create*": "deny",
+          "glab mr create*": "deny"
+        }
       }
     },
     "plan": {
       "permission": {
-        "bash": "ask"
+        "bash": {
+          "*": "ask",
+          "git push*": "deny",
+          "gh pr create*": "deny",
+          "glab mr create*": "deny"
+        }
       }
     },
     "general": {
       "permission": {
         "edit": "ask",
-        "bash": "ask"
+        "bash": {
+          "*": "ask",
+          "git push*": "deny",
+          "gh pr create*": "deny",
+          "glab mr create*": "deny"
+        }
       }
     },
     "explore": {
       "permission": {
-        "bash": "ask"
+        "bash": {
+          "*": "ask",
+          "git push*": "deny",
+          "gh pr create*": "deny",
+          "glab mr create*": "deny"
+        }
       }
     }
   },
