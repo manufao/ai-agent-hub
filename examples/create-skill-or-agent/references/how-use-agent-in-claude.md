@@ -54,3 +54,18 @@ Le frontmatter accepte `model` (alias `sonnet`, `opus`, `haiku`, `fable`, identi
 Pour vérifier ce qui tourne : `/tasks` affiche le modèle et l'effort de chaque sous-agent, `/effort` celui de la session. Un sous-agent reprend la réflexion étendue de la conversation : il n'existe pas de réglage de réflexion par agent. Blueprint tourne en session principale : on fixe aussi son effort au lancement (`claude --agent blueprint-architect --effort max`), car la documentation ne dit pas que celui du frontmatter s'y applique.
 
 Source — vérifier les noms de champs actuels avant de s'y fier : https://code.claude.com/docs/en/sub-agents
+
+## Commandes de livraison réservées à courier-git
+
+Seul courier-git pousse et ouvre les pull requests. Une règle de permission (`Bash(git push:*)`) vaudrait pour toute la session, agents compris : l'autorisation est donc portée par un hook déclaré dans l'en-tête de courier-git, qui ne s'exécute que pendant que cet agent travaille :
+
+```yaml
+hooks:
+  PreToolUse:
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: .agents/hooks/allow-delivery.sh
+```
+
+Le script autorise sans confirmation `git push`, `gh pr create` et `glab mr create`, ce que le classifieur du mode auto refuse sinon à un sous-agent. Il ne décide rien pour une commande enchaînée (`;`, `&`, `|`, `` ` ``, `$`, `<`, `>`, retour à la ligne), un push forcé, une suppression ou un miroir : les permissions habituelles s'appliquent. Les autres agents et la session principale n'ont pas ce hook. `scripts/sync-agents.sh claude-code` réécrit le chemin du script en chemin absolu vers ce dépôt.

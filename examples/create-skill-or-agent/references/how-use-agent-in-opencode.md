@@ -28,7 +28,7 @@ Les skills n'ont pas besoin de wrapper : opencode lit `.agents/skills/` nativeme
    ```
 
 2. `mode: primary` pour un agent avec lequel on dialogue directement (Atlas, Blueprint : ils posent leurs questions à l'utilisateur), `mode: subagent` pour les autres, que l'agent principal invoque ou qu'on appelle par `@nom`.
-3. Les `permission.bash` se lisent de haut en bas : la règle générale `"*"` d'abord, les exceptions ensuite. Elles sont **appliquées par l'outil**, contrairement aux limites écrites dans une persona.
+3. Les `permission.bash` se lisent de haut en bas : la règle générale `"*"` d'abord, les exceptions ensuite. Elles sont **appliquées par l'outil**, contrairement aux limites écrites dans une persona. Seul courier-git autorise `git push`, `gh pr create` et `glab mr create` ; les autres agents qui ont le shell, ainsi que les agents intégrés de `opencode.json`, les interdisent (`"git push*": deny`, sans espace pour couvrir aussi `git push` seul).
 
 ## Choisir le modèle de chaque agent
 

@@ -47,3 +47,9 @@ scripts/sync-agents.sh --dry-run antigravity    # prévisualiser sans rien modif
 ```
 
 Le script installe chaque agent dans son dossier utilisateur dédié (`~/.gemini/config/agents/<nom>/agent.md`) avec l'en-tête de son wrapper suivi du contenu de sa persona, sans le front-matter de celle-ci, de sorte que l'agent n'a aucun fichier à lire. Les chemins `.agents/` restants sont remplacés par les chemins absolus vers ce clone, et le script référence les skills par des liens symboliques dans `~/.gemini/config/skills/`. Aucun fichier n'est donc écrit ni committé dans vos autres projets.
+
+## Commandes de livraison
+
+Le fichier d'un agent Antigravity peut limiter ses outils (`tools`), mais les règles de commandes (`permissions.allow`, `ask`, `deny`) sont globales. `scripts/sync-agents.sh antigravity` ajoute donc à `~/.gemini/antigravity-cli/settings.json` les règles `ask` `command(git push)`, `command(gh pr create)` et `command(glab mr create)` : une confirmation pour tous les agents, courier-git compris. Les règles existantes sont conservées ; si le fichier n'existe pas encore, lancez Antigravity une fois puis relancez le script.
+
+Retirer `run_command` des agents qui n'en ont pas besoin n'est pas fait : un nom d'outil inexact dans `tools` peut bloquer le sous-agent, et la liste complète des noms n'est pas documentée.

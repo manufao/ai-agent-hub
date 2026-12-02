@@ -41,3 +41,7 @@ Les règles `.mdc` de Cursor supportent la mention `@fichier` : Cursor attache a
 Une règle Cursor injecte du contenu dans le contexte de l'agent *courant* : elle ne s'exécute pas dans une fenêtre de contexte isolée comme un subagent Claude Code ou un agent Codex.
 
 La syntaxe `@fichier` dans les règles s'est comportée de façon incohérente selon les versions de Cursor — à vérifier avant de s'y fier : https://cursor.com/docs/context/skills
+
+## Commandes de livraison
+
+Une règle s'exécute dans l'agent courant : Cursor ne peut pas réserver une commande à un agent. `.cursor/hooks.json` déclare un hook `beforeShellExecution` dont le `matcher` ne le déclenche que sur `git push`, `gh pr create` et `glab mr create` ; son script (`.agents/hooks/ask-delivery.sh`) demande toujours confirmation. `scripts/sync-agents.sh cursor <projet>` l'ajoute à `<projet>/.cursor/hooks.json`, avec le chemin absolu du script, sans toucher aux hooks existants.

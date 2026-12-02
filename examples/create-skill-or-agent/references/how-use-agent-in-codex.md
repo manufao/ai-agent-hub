@@ -26,3 +26,9 @@ Emplacement : `.codex/agents/<nom>.toml` (projet) ou `~/.codex/agents/<nom>.toml
 Codex ne délègue pas automatiquement comme Claude Code. On invoque l'agent explicitement par son `name`, dans un prompt ou dans `AGENTS.md` : *« Demande à `atlas-product` de rédiger la User Story de cette demande »*.
 
 Source — vérifier les noms de champs actuels avant de s'y fier : https://developers.openai.com/codex/subagents
+
+## Commandes de livraison
+
+Le fichier d'un agent Codex ne peut pas changer ses permissions de commandes : les règles (`prefix_rule`, dans `~/.codex/rules/*.rules`) valent pour tous les agents. `.codex/rules/delivery.rules` impose donc une confirmation (`decision = "prompt"`) avant `git push`, `gh pr create` et `glab mr create`, pour tous les agents, courier-git compris. `scripts/sync-agents.sh codex` le copie dans `~/.codex/rules/` sans toucher aux autres fichiers (dont `default.rules`). Pour tester une commande : `codex execpolicy check --rules .codex/rules/delivery.rules git push`.
+
+Désactiver le shell des agents qui n'en ont pas besoin (`[features] shell_tool = false`) n'est pas fait : Codex lit et cherche dans le code par le shell, l'agent ne pourrait plus rien lire.

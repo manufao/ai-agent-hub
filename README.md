@@ -123,6 +123,14 @@ scripts/sync-agents.sh --dry-run <tool>                          # preview, writ
 
 Each installed agent is the wrapper's header (name, description, tools, model, effort…) followed by the content of its persona, without the persona's frontmatter: the agent starts with its persona and has no file to read. The model of each agent is therefore set in the wrapper's header. Remaining `.agents/` paths are rewritten as absolute paths to this clone, and the skills are symlinked. For opencode, the script also merges the `provider` and `agent` sections of `opencode.json` (the latter sets the model of opencode's built-in `build` agent) into `~/.config/opencode/opencode.json`, the global config opencode reads in every repository, so the models the agents reference exist outside this clone; it warns about Ollama models the agents reference that are not installed. The script stops if a wrapper references no persona or if the persona is missing. The script itself only orchestrates: shared steps live in `scripts/sync-agents/common.sh`, and each tool has its own `scripts/sync-agents/<tool>.sh` with its locations and its extra steps; to support a new tool, add a file there. See `examples/create-skill-or-agent/references/how-use-agent-in-opencode.md` for how to choose a model per agent with opencode.
 
+#### Delivery commands (`git push`, `gh pr create`, `glab mr create`)
+
+Only courier-git delivers. Each tool enforces this as far as its permission model allows:
+
+- **Claude Code**: courier-git's header declares a `PreToolUse` hook (`.agents/hooks/allow-delivery.sh`) that runs only while that agent works and allows the delivery commands without a prompt. It never allows a chained command (`;`, `&`, `|`, `` ` ``, `$`, `<`, `>`, newline), a force push, a deletion or a mirror push. Every other agent and the main session keep the usual permissions.
+- **opencode**: per-agent `permission.bash` rules. courier-git allows them; every other agent, and the built-in `build`, `plan`, `general` and `explore` agents (`opencode.json`), deny them.
+- **Codex CLI, Cursor, Antigravity**: these tools have no per-agent command permissions, so the delivery commands always ask for confirmation, for every agent, courier-git included. The sync script installs `.codex/rules/delivery.rules` into `~/.codex/rules/`, merges `.cursor/hooks.json` (hook `.agents/hooks/ask-delivery.sh`) into `<project>/.cursor/hooks.json`, and adds `permissions.ask` rules to `~/.gemini/antigravity-cli/settings.json`. Existing rules and hooks are kept.
+
 ## Technology Stack
 
 - **Runtime**: Node.js 24 with TypeScript 6
