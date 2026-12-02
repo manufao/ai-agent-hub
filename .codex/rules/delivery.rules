@@ -1,0 +1,29 @@
+# Commandes de livraison : toujours soumises à confirmation.
+#
+# Codex n'a pas de permissions de commandes par agent : ces règles valent pour
+# la session principale comme pour tous les agents, courier-git compris.
+# scripts/sync-agents.sh codex les copie dans ~/.codex/rules/.
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Un push publie le travail : confirmation requise. Seul courier-git livre.",
+    match = ["git push", "git push -u origin ma-branche"],
+    not_match = ["git status", "git pull"],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "create"],
+    decision = "prompt",
+    justification = "Ouvrir une pull request publie le travail : confirmation requise. Seul courier-git livre.",
+    match = ["gh pr create --base master"],
+    not_match = ["gh pr view 1", "gh pr checks 1"],
+)
+
+prefix_rule(
+    pattern = ["glab", "mr", "create"],
+    decision = "prompt",
+    justification = "Ouvrir une merge request publie le travail : confirmation requise. Seul courier-git livre.",
+    match = ["glab mr create --squash-before-merge"],
+    not_match = ["glab mr view 1"],
+)

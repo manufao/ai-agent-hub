@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": ".agents/hooks/ask-delivery.sh",
+        "matcher": "git push|gh pr create|glab mr create"
+      }
+    ]
+  }
+}

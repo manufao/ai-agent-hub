@@ -1,5 +1,6 @@
 # Antigravity : un dossier par agent (~/.gemini/config/agents/<nom>/agent.md),
-# skills dans ~/.gemini/config/skills. Le modèle est celui de la session.
+# skills dans ~/.gemini/config/skills, règles de confirmation dans
+# ~/.gemini/antigravity-cli/settings.json. Le modèle est celui de la session.
 
 SRC="$ROOT/.agents/agents"
 EXT="md"
@@ -21,4 +22,40 @@ install_agents() {
     fi
     agents=$((agents + 1))
   done
+}
+
+SETTINGS_DST="$HOME/.gemini/antigravity-cli/settings.json"
+ASK_RULES='command(git push)
+command(gh pr create)
+command(glab mr create)'
+
+after_sync() {
+  merge_permissions
+}
+
+# Antigravity n'a pas de permissions de commandes par agent : les règles
+# permissions.ask (confirmation avant git push, gh pr create…) sont ajoutées à
+# la configuration globale de la CLI et valent pour tous les agents. Les règles
+# existantes sont gardées, sans doublon.
+merge_permissions() {
+  if [ ! -f "$SETTINGS_DST" ]; then
+    echo "permissions : $SETTINGS_DST introuvable (lancez Antigravity une fois), règles de confirmation non installées" >&2
+    return 0
+  fi
+  say "config $SETTINGS_DST (permissions.ask : git push, gh pr create, glab mr create)"
+  [ "$DRY_RUN" = 0 ] || return 0
+  DST_JSON="$SETTINGS_DST" ASK_RULES="$ASK_RULES" perl -MJSON::PP -e '
+    sub slurp { open my $h, "<", $_[0] or die "$_[0] : $!\n"; local $/; <$h> }
+    my $dst = eval { decode_json(slurp($ENV{DST_JSON})) }
+      or die "$ENV{DST_JSON} n\x27est pas du JSON valide : ajoutez-y à la main les règles permissions.ask\n";
+    die "$ENV{DST_JSON} : permissions doit être un objet JSON\n"
+      if ref $dst ne "HASH" || (defined $dst->{permissions} && ref $dst->{permissions} ne "HASH");
+    my $ask = $dst->{permissions}{ask} //= [];
+    die "$ENV{DST_JSON} : permissions.ask doit être un tableau\n" if ref $ask ne "ARRAY";
+    for my $rule (split /\n/, $ENV{ASK_RULES}) {
+      push @$ask, $rule unless grep { $_ eq $rule } @$ask;
+    }
+    open my $out, ">", $ENV{DST_JSON} or die "$ENV{DST_JSON} : $!\n";
+    print $out JSON::PP->new->utf8->pretty->canonical->encode($dst);
+  '
 }
