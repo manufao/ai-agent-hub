@@ -1,0 +1,13 @@
+# Vulnerabilities accepted by the OSV-Scanner job (.github/workflows/security-scan.yml).
+# Each entry needs a reason and an expiry date: once it passes, the job fails again
+# and the decision has to be made anew.
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+effectiveUntil = 2027-01-04T00:00:00Z
+reason = "minimatch 10 (denial of service through glob amplification), dev dependency only: eslint-plugin-tsdoc 0.5.4 pins @typescript-eslint/utils 8.56.1, which needs minimatch ^10. Not shipped, runs on our own glob patterns."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+effectiveUntil = 2027-01-04T00:00:00Z
+reason = "minimatch 10 (escape() output does not match the literal input), same dev-only path as GHSA-g3hv-75wg-m249: eslint-plugin-tsdoc lints our own sources, it never escapes untrusted input."
