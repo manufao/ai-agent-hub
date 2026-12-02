@@ -1,7 +1,7 @@
 ---
 name: slice-planner
 description: "Découpe fonctionnelle et technique : transforme une US validée en tranches et tâches livrables"
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, Skill
 model: sonnet
 effort: medium
 ---
