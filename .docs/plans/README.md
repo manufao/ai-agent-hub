@@ -1,6 +1,6 @@
 # Agent plans
 
-Blueprint, Forge, Pulse and Specimen plan the work before any code is written. Their plans are saved here so the decisions stay in git, next to the code they led to, instead of living only in a chat session.
+Blueprint, Forge, Pulse and Specimen plan the work before any code is written. Their plans are saved here so the agents and the user share the same written record, instead of it living only in a chat session. Plans are not committed: only this README is versioned, and a plan is deleted once it is delivered.
 
 One folder per subject, named `YYYY-MM-DD-<subject>`, holding one file per agent: `architecture.md` (Blueprint), `implementation.md` (Forge), `observability.md` (Pulse) and `tests.md` (Specimen).
 
