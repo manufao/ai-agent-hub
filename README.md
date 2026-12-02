@@ -137,7 +137,7 @@ Each installed agent is the wrapper's header (name, description, tools, model, e
 - **Git Hooks**: Husky 9, lint-staged 17, commitlint 21
 - **Dev Server**: tsx
 - **Package Manager**: pnpm 12
-- **Security**: pnpm audit, Gitleaks (secret scanning), Semgrep (SAST), OWASP ZAP (DAST)
+- **Security**: OSV-Scanner (dependencies, on trial in place of pnpm audit), Gitleaks (secret scanning), Semgrep (SAST), OWASP ZAP (DAST)
 
 ## How to Contribute
 
