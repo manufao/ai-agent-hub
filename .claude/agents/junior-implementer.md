@@ -1,7 +1,7 @@
 ---
 name: junior-implementer
 description: "Développeur d'exécution : implémente à la lettre les plans de Forge, Pulse et Specimen, sans interprétation"
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Skill, Bash
 model: sonnet
 effort: low
 ---

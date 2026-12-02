@@ -1,7 +1,7 @@
 ---
 name: styx-issues
 description: "Liaison avec la forge (GitHub ou GitLab) : publie et relit les issues (User Stories, tâches, labels d'état) après validation de l'utilisateur"
-tools: Read, Bash
+tools: Read, Skill, Bash
 model: sonnet
 effort: low
 ---

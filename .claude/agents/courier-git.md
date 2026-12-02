@@ -1,7 +1,7 @@
 ---
 name: courier-git
 description: "Livraison Git : commits au format Conventional Commits, push et pull request (merge request sur GitLab)"
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Skill, Bash
 model: sonnet
 effort: medium
 ---

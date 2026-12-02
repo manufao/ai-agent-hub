@@ -16,12 +16,14 @@ Seuls `description` (et `name`) doivent être écrits en clair dans le wrapper :
    ---
    name: atlas-product
    description: "Product Owner : transforme une idée ou une demande en User Stories exploitables."
-   tools: Read, Grep, Glob
+   tools: Read, Grep, Glob, Skill
    model: inherit
    ---
    ```
 
    Mettre `description` entre guillemets dès qu'elle contient un deux-points, sinon le YAML est invalide.
+
+   Ajouter `Skill` à `tools` dès que la persona cite des skills (section « Skills associés ») : sans cet outil, l'agent ne peut pas les charger et applique ses propres règles à la place.
 
 2. Corps : une seule ligne qui pointe vers le fichier canonique, rien de plus :
 
