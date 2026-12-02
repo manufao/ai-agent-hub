@@ -37,4 +37,5 @@ Un plan de tests : critère d'acceptation, niveau de test, cas nominaux, cas lim
 
 - `test-plan`
 - `convention-unit-test`
+- `convention-accessibility` pour les tests d'une interface
 - `docs-plans`
