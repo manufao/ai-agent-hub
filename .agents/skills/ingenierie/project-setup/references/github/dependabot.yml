@@ -8,6 +8,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Délai de 7 jours avant de proposer une version tout juste publiée (chaîne d'approvisionnement)
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'chore(deps)'
     groups:
@@ -17,5 +20,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'ci(deps)'
