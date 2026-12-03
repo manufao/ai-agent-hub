@@ -9,7 +9,7 @@ hooks:
     - matcher: Bash
       hooks:
         - type: command
-          command: .agents/hooks/allow-delivery.sh
+          command: node "$CLAUDE_PROJECT_DIR/.agents/hooks/allow-delivery.ts"
 ---
 
 Lis et applique la persona définie dans `.agents/courier-git.md`. Respecte exactement son Périmètre, son Hors périmètre, son Processus et son Contrat de sortie.

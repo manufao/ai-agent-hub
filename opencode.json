@@ -8,8 +8,14 @@
         "bash": {
           "*": "ask",
           "git push*": "deny",
-          "gh pr create*": "deny",
-          "glab mr create*": "deny"
+          "git * push*": "deny",
+          "* git push*": "deny",
+          "* git * push*": "deny",
+          "git stash push*": "ask",
+          "*gh *pr *create*": "deny",
+          "*gh *pr *new*": "deny",
+          "*glab *mr *create*": "deny",
+          "*glab *mr *new*": "deny"
         }
       }
     },
@@ -18,8 +24,14 @@
         "bash": {
           "*": "ask",
           "git push*": "deny",
-          "gh pr create*": "deny",
-          "glab mr create*": "deny"
+          "git * push*": "deny",
+          "* git push*": "deny",
+          "* git * push*": "deny",
+          "git stash push*": "ask",
+          "*gh *pr *create*": "deny",
+          "*gh *pr *new*": "deny",
+          "*glab *mr *create*": "deny",
+          "*glab *mr *new*": "deny"
         }
       }
     },
@@ -29,8 +41,14 @@
         "bash": {
           "*": "ask",
           "git push*": "deny",
-          "gh pr create*": "deny",
-          "glab mr create*": "deny"
+          "git * push*": "deny",
+          "* git push*": "deny",
+          "* git * push*": "deny",
+          "git stash push*": "ask",
+          "*gh *pr *create*": "deny",
+          "*gh *pr *new*": "deny",
+          "*glab *mr *create*": "deny",
+          "*glab *mr *new*": "deny"
         }
       }
     },
@@ -39,8 +57,14 @@
         "bash": {
           "*": "ask",
           "git push*": "deny",
-          "gh pr create*": "deny",
-          "glab mr create*": "deny"
+          "git * push*": "deny",
+          "* git push*": "deny",
+          "* git * push*": "deny",
+          "git stash push*": "ask",
+          "*gh *pr *create*": "deny",
+          "*gh *pr *new*": "deny",
+          "*glab *mr *create*": "deny",
+          "*glab *mr *new*": "deny"
         }
       }
     }
