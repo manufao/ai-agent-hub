@@ -44,4 +44,6 @@ La syntaxe `@fichier` dans les règles s'est comportée de façon incohérente s
 
 ## Commandes de livraison
 
-Une règle s'exécute dans l'agent courant : Cursor ne peut pas réserver une commande à un agent. `.cursor/hooks.json` déclare un hook `beforeShellExecution` dont le `matcher` ne le déclenche que sur `git push`, `gh pr create` et `glab mr create` ; son script (`.agents/hooks/ask-delivery.sh`) demande toujours confirmation. `scripts/sync-agents.sh cursor <projet>` l'ajoute à `<projet>/.cursor/hooks.json`, avec le chemin absolu du script, sans toucher aux hooks existants.
+Une règle s'exécute dans l'agent courant : Cursor ne peut pas réserver une commande à un agent. `.cursor/hooks.json` déclare un hook `beforeShellExecution` dont le `matcher` le déclenche sur `git … push`, `gh … pr create|new` et `glab … mr create|new`, y compris derrière une option globale (`git -C . push`) ou un lanceur (`pnpm exec git push`) ; son script (`.agents/hooks/ask-delivery.sh`) demande toujours confirmation. Le matcher est large : un message de commit qui contient « push » demande aussi confirmation. `failClosed: true` bloque la commande si le script ne peut pas s'exécuter (clone déplacé), au lieu de la laisser passer.
+
+`scripts/sync-agents.sh cursor <projet>` l'ajoute aux hooks utilisateur (`~/.cursor/hooks.json`), valables dans tous les projets sans toucher à leurs fichiers versionnés, avec le chemin absolu du script entre guillemets. Les autres hooks sont conservés ; une version précédente de ce hook (ancien clone, ancien matcher) est remplacée.

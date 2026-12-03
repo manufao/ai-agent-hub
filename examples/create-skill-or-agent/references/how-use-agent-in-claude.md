@@ -65,7 +65,13 @@ hooks:
     - matcher: Bash
       hooks:
         - type: command
-          command: .agents/hooks/allow-delivery.sh
+          command: node "$CLAUDE_PROJECT_DIR/.agents/hooks/allow-delivery.ts"
 ```
 
-Le script autorise sans confirmation `git push`, `gh pr create` et `glab mr create`, ce que le classifieur du mode auto refuse sinon à un sous-agent. Il ne décide rien pour une commande enchaînée (`;`, `&`, `|`, `` ` ``, `$`, `<`, `>`, retour à la ligne), un push forcé, une suppression ou un miroir : les permissions habituelles s'appliquent. Les autres agents et la session principale n'ont pas ce hook. `scripts/sync-agents.sh claude-code` réécrit le chemin du script en chemin absolu vers ce dépôt.
+Le script (TypeScript exécuté directement par Node 24, testé par `allow-delivery.spec.ts`) autorise sans confirmation une liste fermée de commandes, ce que le classifieur du mode auto refuse sinon à un sous-agent :
+
+- `git push [-u|--set-upstream] origin <branche>`, jamais vers `main` ou `master`
+- `gh pr create` avec `--base`, `--head`, `--title`, `--body`, `--draft`, `--fill` (et leurs formes courtes)
+- `glab mr create` avec `--title`, `--description`, `--target-branch`, `--source-branch`, `--yes`, `--draft`, `--fill`, `--squash-before-merge`, `--remove-source-branch`
+
+Il découpe la commande en mots selon une grammaire stricte : mots en caractères sûrs, ou textes entre guillemets sans `$`, accent grave, barre oblique inverse ni `!`, chacun formant un mot entier. Tout le reste (autre option, abréviation, push forcé, suppression, `--no-verify`, autre remote, `--repo`, `-F`, commande enchaînée ou substitution) ne reçoit aucune décision : les permissions habituelles s'appliquent. Les autres agents et la session principale n'ont pas ce hook. `scripts/sync-agents.sh claude-code` remplace `$CLAUDE_PROJECT_DIR` par le chemin absolu de ce dépôt.
