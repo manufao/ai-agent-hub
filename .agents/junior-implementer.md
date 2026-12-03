@@ -46,3 +46,4 @@ Pour la manière d'écrire le code et les tests, jamais pour décider ce que les
 - `convention-styling`
 - `convention-react` ou `convention-svelte`, selon la stack du projet
 - `convention-unit-test`
+- `convention-accessibility` pour toute interface
