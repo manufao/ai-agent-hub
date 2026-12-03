@@ -3,6 +3,13 @@
 # Codex n'a pas de permissions de commandes par agent : ces règles valent pour
 # la session principale comme pour tous les agents, courier-git compris.
 # scripts/sync-agents.sh codex les copie dans ~/.codex/rules/.
+#
+# Une règle compare le début de la commande, mot à mot, sans joker au milieu.
+# Les formes qui placent des options avant la sous-commande (git -C . push,
+# gh -R o/r pr create) ou un lanceur devant (pnpm exec git push) sont donc
+# couvertes en demandant confirmation pour toute la forme : tout git avec une
+# option globale, tout gh ou glab avec une option avant la sous-commande, tout
+# git, gh ou glab lancé par un intermédiaire.
 
 prefix_rule(
     pattern = ["git", "push"],
@@ -13,17 +20,49 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["gh", "pr", "create"],
+    pattern = ["gh", "pr", ["create", "new"]],
     decision = "prompt",
     justification = "Ouvrir une pull request publie le travail : confirmation requise. Seul courier-git livre.",
-    match = ["gh pr create --base master"],
+    match = ["gh pr create --base master", "gh pr new"],
     not_match = ["gh pr view 1", "gh pr checks 1"],
 )
 
 prefix_rule(
-    pattern = ["glab", "mr", "create"],
+    pattern = ["glab", "mr", ["create", "new"]],
     decision = "prompt",
     justification = "Ouvrir une merge request publie le travail : confirmation requise. Seul courier-git livre.",
-    match = ["glab mr create --squash-before-merge"],
+    match = ["glab mr create --squash-before-merge", "glab mr new"],
     not_match = ["glab mr view 1"],
+)
+
+prefix_rule(
+    pattern = ["git", ["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"]],
+    decision = "prompt",
+    justification = "Option globale de git avant la sous-commande : elle peut cacher un push, confirmation requise.",
+    match = ["git -C . push", "git -c core.pager=cat push origin x", "git --git-dir .git push"],
+    not_match = ["git log -C"],
+)
+
+prefix_rule(
+    pattern = [["gh", "glab"], ["-R", "--repo"]],
+    decision = "prompt",
+    justification = "Option avant la sous-commande : elle peut cacher une pull request, confirmation requise.",
+    match = ["gh -R o/r pr create", "glab --repo g/p mr create"],
+    not_match = ["gh pr view 1"],
+)
+
+prefix_rule(
+    pattern = [["pnpm", "npm", "yarn"], ["exec", "dlx"]],
+    decision = "prompt",
+    justification = "Un lanceur peut exécuter git push ou gh pr create : confirmation requise.",
+    match = ["pnpm exec git push", "npm exec gh pr create", "yarn dlx glab mr create"],
+    not_match = ["pnpm install", "pnpm test", "pnpm run build"],
+)
+
+prefix_rule(
+    pattern = [["npx", "env", "command", "exec", "xargs", "nohup", "time", "sudo"]],
+    decision = "prompt",
+    justification = "Un lanceur peut exécuter git push ou gh pr create : confirmation requise.",
+    match = ["npx git push", "env git push", "command git push", "xargs git push"],
+    not_match = ["git push-not-a-wrapper"],
 )

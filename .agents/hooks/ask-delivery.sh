@@ -1,9 +1,10 @@
 #!/bin/sh
 #
-# Hook beforeShellExecution de Cursor (.cursor/hooks.json). Son matcher ne le
-# déclenche que sur git push, gh pr create et glab mr create : il demande
-# toujours confirmation. Cursor n'a pas de permissions de commandes par agent,
-# cette confirmation vaut donc pour tous les agents.
+# Hook beforeShellExecution de Cursor (.cursor/hooks.json). Son matcher le
+# déclenche sur git push, gh pr create et glab mr create, même derrière une
+# option globale ou un lanceur : il demande toujours confirmation.
+# Cursor n'a pas de permissions de commandes par agent : cette confirmation
+# vaut donc pour tous les agents.
 
 cat >/dev/null
 

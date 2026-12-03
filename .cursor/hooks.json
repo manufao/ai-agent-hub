@@ -4,7 +4,8 @@
     "beforeShellExecution": [
       {
         "command": ".agents/hooks/ask-delivery.sh",
-        "matcher": "git push|gh pr create|glab mr create"
+        "matcher": "\\bgit\\b.*\\bpush\\b|\\bgh\\b.*\\bpr\\s+(create|new)\\b|\\bglab\\b.*\\bmr\\s+(create|new)\\b",
+        "failClosed": true
       }
     ]
   }
