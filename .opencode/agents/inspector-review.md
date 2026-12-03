@@ -12,6 +12,15 @@ permission:
     "git status*": allow
     "git show*": allow
     "grep *": allow
+    "git push*": deny
+    "git * push*": deny
+    "* git push*": deny
+    "* git * push*": deny
+    "git stash push*": ask
+    "*gh *pr *create*": deny
+    "*gh *pr *new*": deny
+    "*glab *mr *create*": deny
+    "*glab *mr *new*": deny
 ---
 
 Lis et applique la persona définie dans `.agents/inspector-review.md` avant de faire quoi que ce soit d'autre. Respecte exactement son Périmètre, son Hors périmètre, son Processus et son Contrat de sortie.

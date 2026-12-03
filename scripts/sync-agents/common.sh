@@ -12,9 +12,17 @@ say() {
   fi
 }
 
-# Remplace les chemins relatifs .agents/ par des chemins absolus vers ce dépôt
+# Remplace les chemins relatifs .agents/ par des chemins absolus vers ce dépôt.
+# "$CLAUDE_PROJECT_DIR/.agents/" (commande d'un hook, entre guillemets) devient
+# aussi un chemin absolu : un clone dont le chemin contient " $ ` ou \ est
+# refusé, car il casserait ces guillemets.
 rewrite_paths() {
-  ROOT="$ROOT" perl -pe 's#(?:\.\./\.\./|(?<=[`\s]))\.agents/#$ENV{ROOT}/.agents/#g' "$@"
+  ROOT="$ROOT" perl -pe '
+    if (s#\$CLAUDE_PROJECT_DIR/\.agents/#$ENV{ROOT}/.agents/#g) {
+      die "Chemin du dépôt inutilisable dans une commande de hook : $ENV{ROOT}\n" if $ENV{ROOT} =~ /["\$`\\]/;
+    }
+    s#(?:\.\./\.\./|(?<=[`\s]))\.agents/#$ENV{ROOT}/.agents/#g;
+  ' "$@"
 }
 
 # Remplace le corps du wrapper par la persona qu'il référence, sans son

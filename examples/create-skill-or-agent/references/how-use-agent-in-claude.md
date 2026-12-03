@@ -54,3 +54,24 @@ Le frontmatter accepte `model` (alias `sonnet`, `opus`, `haiku`, `fable`, identi
 Pour vérifier ce qui tourne : `/tasks` affiche le modèle et l'effort de chaque sous-agent, `/effort` celui de la session. Un sous-agent reprend la réflexion étendue de la conversation : il n'existe pas de réglage de réflexion par agent. Blueprint tourne en session principale : on fixe aussi son effort au lancement (`claude --agent blueprint-architect --effort max`), car la documentation ne dit pas que celui du frontmatter s'y applique.
 
 Source — vérifier les noms de champs actuels avant de s'y fier : https://code.claude.com/docs/en/sub-agents
+
+## Commandes de livraison réservées à courier-git
+
+Seul courier-git pousse et ouvre les pull requests. Une règle de permission (`Bash(git push:*)`) vaudrait pour toute la session, agents compris : l'autorisation est donc portée par un hook déclaré dans l'en-tête de courier-git, qui ne s'exécute que pendant que cet agent travaille :
+
+```yaml
+hooks:
+  PreToolUse:
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: node "$CLAUDE_PROJECT_DIR/.agents/hooks/allow-delivery.ts"
+```
+
+Le script (TypeScript exécuté directement par Node 24, testé par `allow-delivery.spec.ts`) autorise sans confirmation une liste fermée de commandes, ce que le classifieur du mode auto refuse sinon à un sous-agent :
+
+- `git push [-u|--set-upstream] origin <branche>`, jamais vers `main` ou `master`
+- `gh pr create` avec `--base`, `--head`, `--title`, `--body`, `--draft`, `--fill` (et leurs formes courtes)
+- `glab mr create` avec `--title`, `--description`, `--target-branch`, `--source-branch`, `--yes`, `--draft`, `--fill`, `--squash-before-merge`, `--remove-source-branch`
+
+Il découpe la commande en mots selon une grammaire stricte : mots en caractères sûrs, ou textes entre guillemets sans `$`, accent grave, barre oblique inverse ni `!`, chacun formant un mot entier. Tout le reste (autre option, abréviation, push forcé, suppression, `--no-verify`, autre remote, `--repo`, `-F`, commande enchaînée ou substitution) ne reçoit aucune décision : les permissions habituelles s'appliquent. Les autres agents et la session principale n'ont pas ce hook. `scripts/sync-agents.sh claude-code` remplace `$CLAUDE_PROJECT_DIR` par le chemin absolu de ce dépôt.

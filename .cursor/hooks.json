@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": ".agents/hooks/ask-delivery.sh",
+        "matcher": "\\bgit\\b.*\\bpush\\b|\\bgh\\b.*\\bpr\\s+(create|new)\\b|\\bglab\\b.*\\bmr\\s+(create|new)\\b",
+        "failClosed": true
+      }
+    ]
+  }
+}

@@ -5,23 +5,67 @@
       "model": "ollama/qwen3-coder:30b",
       "permission": {
         "edit": "ask",
-        "bash": "ask"
+        "bash": {
+          "*": "ask",
+          "git push*": "deny",
+          "git * push*": "deny",
+          "* git push*": "deny",
+          "* git * push*": "deny",
+          "git stash push*": "ask",
+          "*gh *pr *create*": "deny",
+          "*gh *pr *new*": "deny",
+          "*glab *mr *create*": "deny",
+          "*glab *mr *new*": "deny"
+        }
       }
     },
     "plan": {
       "permission": {
-        "bash": "ask"
+        "bash": {
+          "*": "ask",
+          "git push*": "deny",
+          "git * push*": "deny",
+          "* git push*": "deny",
+          "* git * push*": "deny",
+          "git stash push*": "ask",
+          "*gh *pr *create*": "deny",
+          "*gh *pr *new*": "deny",
+          "*glab *mr *create*": "deny",
+          "*glab *mr *new*": "deny"
+        }
       }
     },
     "general": {
       "permission": {
         "edit": "ask",
-        "bash": "ask"
+        "bash": {
+          "*": "ask",
+          "git push*": "deny",
+          "git * push*": "deny",
+          "* git push*": "deny",
+          "* git * push*": "deny",
+          "git stash push*": "ask",
+          "*gh *pr *create*": "deny",
+          "*gh *pr *new*": "deny",
+          "*glab *mr *create*": "deny",
+          "*glab *mr *new*": "deny"
+        }
       }
     },
     "explore": {
       "permission": {
-        "bash": "ask"
+        "bash": {
+          "*": "ask",
+          "git push*": "deny",
+          "git * push*": "deny",
+          "* git push*": "deny",
+          "* git * push*": "deny",
+          "git stash push*": "ask",
+          "*gh *pr *create*": "deny",
+          "*gh *pr *new*": "deny",
+          "*glab *mr *create*": "deny",
+          "*glab *mr *new*": "deny"
+        }
       }
     }
   },

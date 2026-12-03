@@ -1,6 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "noEmit": true
-  }
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "include": ["src", ".agents/hooks"]
 }
