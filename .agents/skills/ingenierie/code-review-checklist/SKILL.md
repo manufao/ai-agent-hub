@@ -16,7 +16,7 @@ Une revue utile trouve les problèmes qui coûteront cher plus tard, et ignore l
 
 1. Lire d'abord l'intention de la modification (description, story), puis le diff complet, puis le code autour des zones modifiées.
 2. Passer la checklist ci-dessous. Ne signaler que ce qui s'appuie sur un élément concret du code.
-3. Pour chaque remarque : fichier, zone, raison, et correction réalisable.
+3. Pour chaque remarque : fichier, zone, numéro de ligne (ou plage de lignes), raison, et correction réalisable. La ligne est celle de la version relue (branche ou commit de la PR), pas celle de la branche locale.
 4. Classer : **bloquant** (bug, faille, perte de données), **important** (risque réel, test manquant, dette qui coûtera), **amélioration** (lisibilité, simplification).
 5. Ne pas commenter un choix de style qui ne nuit ni à la lisibilité ni au projet.
 6. Conclure par une décision.
@@ -41,7 +41,7 @@ Une revue utile trouve les problèmes qui coûteront cher plus tard, et ignore l
 
 ```markdown
 ### Remarques
-1. **[Bloquant | Important | Amélioration]** — `chemin/fichier.ts` (zone) : [problème] → [correction proposée]
+1. **[Bloquant | Important | Amélioration]** — `chemin/fichier.ts:L42` ou `chemin/fichier.ts:L42-L45` (zone) : [problème] → [correction proposée]
 
 ### Décision
 APPROUVER | APPROUVER AVEC RÉSERVES | DEMANDER DES MODIFICATIONS — [une phrase de justification]
