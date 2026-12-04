@@ -41,7 +41,7 @@ Une revue utile trouve les problèmes qui coûteront cher plus tard, et ignore l
 
 ```markdown
 ### Remarques
-1. **[Bloquant | Important | Amélioration]** — `chemin/fichier.ts:L` ou `chemin/fichier.ts:L1-L2` (zone) : [problème] → [correction proposée]
+1. **[Bloquant | Important | Amélioration]** — `chemin/fichier.ts:L42` ou `chemin/fichier.ts:L42-L45` (zone) : [problème] → [correction proposée]
 
 ### Décision
 APPROUVER | APPROUVER AVEC RÉSERVES | DEMANDER DES MODIFICATIONS — [une phrase de justification]
