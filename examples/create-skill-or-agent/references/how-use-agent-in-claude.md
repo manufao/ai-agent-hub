@@ -65,7 +65,7 @@ Le frontmatter accepte `model` (alias `sonnet`, `opus`, `haiku`, `fable`, identi
 | Agents | Modèle | Effort | Raison |
 |---|---|---|---|
 | Blueprint | `opus` | `max` | Définir la structure du projet : décision coûteuse à défaire, appelée rarement et seule |
-| Atlas, Forge, Inspector | `opus` | `medium` | Cadrer le besoin en User Stories, produire un plan que Junior exécutera sans l'interpréter, trouver des bugs |
+| Atlas, Forge, Inspector, Palette | `opus` | `medium` | Cadrer le besoin en User Stories, produire un plan que Junior exécutera sans l'interpréter, trouver des bugs, choisir une direction visuelle propre au sujet |
 | Specimen, Refactor | `sonnet` | `high` | Cas limites et régressions à imaginer, dépendances à comprendre pour un refactoring peu risqué |
 | Verifier, Slice, Pulse, Gatekeeper, Courier, Scribe | `sonnet` | `medium` | Jugement sur des critères définis, ou tâches à plusieurs règles à respecter (conventions de projet, forge, affirmations vérifiées dans le code) |
 | Junior, Styx | `sonnet` | `low` | Exécuter un plan précis, publier un texte déjà validé avec des commandes connues |

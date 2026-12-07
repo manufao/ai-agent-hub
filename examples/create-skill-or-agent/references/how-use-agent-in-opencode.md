@@ -27,7 +27,7 @@ Les skills n'ont pas besoin de wrapper : opencode lit `.agents/skills/` nativeme
    Lis et applique la persona définie dans `.agents/<nom>.md` avant de faire quoi que ce soit d'autre. Respecte exactement son Périmètre, son Hors périmètre, son Processus et son Contrat de sortie.
    ```
 
-2. `mode: primary` pour un agent avec lequel on dialogue directement (Atlas, Blueprint : ils posent leurs questions à l'utilisateur), `mode: subagent` pour les autres, que l'agent principal invoque ou qu'on appelle par `@nom`.
+2. `mode: primary` pour un agent avec lequel on dialogue directement (Atlas, Blueprint, Palette : ils posent leurs questions à l'utilisateur), `mode: subagent` pour les autres, que l'agent principal invoque ou qu'on appelle par `@nom`.
 3. Les `permission.bash` se lisent de haut en bas : la règle générale `"*"` d'abord, les exceptions ensuite. Elles sont **appliquées par l'outil**, contrairement aux limites écrites dans une persona. Seul courier-git autorise `git push`, `gh pr create` et `glab mr create`, et seulement sous leurs formes simples : `git push [-u] origin <branche>` passe, un mot de plus, un `:` ou un `+` demande confirmation, et un push forcé (`--force`, `-f`), une suppression, un miroir, `--no-verify` ou un push vers `main` ou `master` sont interdits, où que soit l'option. `gh pr create` avec `-R`, `--repo`, `-F` ou `--body-file` demande confirmation, comme toute commande qui contient `$`, un accent grave, `;`, `&`, `|`, `<`, `>`, `(` ou `{`. Les autres agents qui ont le shell, ainsi que les agents intégrés de `opencode.json`, les interdisent, y compris derrière une option ou un lanceur (`"* git * push*": deny` couvre `git -C . push` et `pnpm exec git push`) ; `git stash push` repasse en confirmation.
 
 ## Choisir le modèle de chaque agent
@@ -39,7 +39,7 @@ Ce dépôt n'impose aucun modèle : le choix revient à celui qui l'utilise, sel
 | Rôle | Agents | Ce qu'il faut |
 |---|---|---|
 | Recueillir un besoin, rédiger et relire des tickets | Atlas, Verifier, Slice | Un modèle généraliste, sans connaissance de code particulière |
-| Lire du code, arbitrer, planifier, relire | Blueprint, Forge, Specimen, Pulse, Inspector, Refactor, Gatekeeper, Scribe | Un modèle solide en code et en raisonnement |
+| Lire du code, arbitrer, planifier, relire | Blueprint, Palette, Forge, Specimen, Pulse, Inspector, Refactor, Gatekeeper, Scribe | Un modèle solide en code et en raisonnement |
 | Exécuter un plan précis | Junior | Un modèle de code plus léger, fiable sur les appels d'outils |
 | Enchaîner des commandes `gh` et `git` | Styx, Courier | Un petit modèle suffit |
 
@@ -52,7 +52,7 @@ Les wrappers et le `opencode.json` de ce dépôt contiennent une configuration d
 Les clés de `models` dans `opencode.json` sont les tags Ollama eux-mêmes (`qwen3.5:9b`, pas un alias). Trois modèles se téléchargent tels quels :
 
 ```bash
-ollama pull qwen3-coder:30b   # Blueprint, Specimen, Pulse, Inspector, Refactor, Junior
+ollama pull qwen3-coder:30b   # Blueprint, Palette, Specimen, Pulse, Inspector, Refactor, Junior
 ollama pull mimo-v2.6:9b      # Slice, Forge (mode thinking)
 ollama pull qwen3.5:9b        # Gatekeeper
 ```
