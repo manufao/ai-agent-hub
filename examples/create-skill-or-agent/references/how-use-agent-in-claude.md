@@ -25,18 +25,37 @@ Seuls `description` (et `name`) doivent être écrits en clair dans le wrapper :
 
    Ajouter `Skill` à `tools` dès que la persona cite des skills (section « Skills associés ») : sans cet outil, l'agent ne peut pas les charger et applique ses propres règles à la place.
 
+   Claude Code n'exige pas que `name` soit identique au nom du fichier, mais c'est la convention de ce dépôt. Une faute de frappe dans un nom de champ (camelCase, comme `maxTurns`) n'est pas signalée : le champ est ignoré, et `claude --debug` liste ceux qu'il n'a pas reconnus.
+
 2. Corps : une seule ligne qui pointe vers le fichier canonique, rien de plus :
 
    ```markdown
    Lis et applique la persona définie dans `.agents/atlas-product.md`. Respecte exactement son Périmètre, son Hors périmètre, son Processus et son Contrat de sortie.
    ```
 
-3. Emplacement : `.claude/agents/<nom>.md` (partagé avec l'équipe via git) ou `~/.claude/agents/<nom>.md` (personnel).
+3. Emplacement : `.claude/agents/<nom>.md` (partagé avec l'équipe via git) ou `~/.claude/agents/<nom>.md` (personnel). Si deux agents ont le même nom, le plus prioritaire gagne : réglages gérés par l'organisation, puis option `--agents`, puis le projet, puis le dossier personnel.
+
+## Autres champs du frontmatter
+
+Seuls `name` et `description` sont obligatoires. Les autres champs utiles : `disallowedTools`, `permissionMode`, `maxTurns`, `isolation: worktree` (copie isolée du dépôt), `memory` (`user`, `project` ou `local`), `color`, `mcpServers`, `hooks`.
+
+`skills` précharge le contenu complet des skills listés dans le contexte de l'agent au démarrage. Ce n'est pas la même chose que `Skill` dans `tools` : sans `skills`, l'agent peut quand même découvrir et appeler les skills disponibles, à condition d'avoir l'outil `Skill`.
+
+## Trois mises en place possibles
+
+| Mise en place | Fichiers | Contexte isolé | Délégation automatique | Déclenchée par |
+|---|---|---|---|---|
+| Persona seul | `.agents/<nom>.md` | sans objet | non : inerte tant que rien ne le référence | rien |
+| Subagent (ce guide) | `.claude/agents/<nom>.md` → persona | oui | oui, via `description` | Claude, `@agent-<nom>` ou « Utilise l'agent `<nom>` » |
+| Skill qui pointe vers le persona | `.claude/skills/<nom>/SKILL.md` → persona | seulement avec `context: fork` (et `agent:` pour choisir l'agent) | oui, via la `description` du skill | Claude, ou `/<nom>` tapé par un humain |
+
+Le subagent et le skill ne s'excluent pas : les deux peuvent viser le même persona, pour avoir une commande tapée à la main et une délégation automatique sans dupliquer le persona.
 
 ## Utilisation
 
 - Claude peut déléguer automatiquement en lisant `description`
-- Ou invocation explicite : « Utilise l'agent `atlas-product` pour… »
+- Ou invocation explicite : « Utilise l'agent `atlas-product` pour… », ou `@agent-atlas-product` dans la saisie, qui garantit la délégation
+- Ou toute une session sous cet agent : `claude --agent atlas-product`, ou `"agent": "atlas-product"` dans `.claude/settings.json`
 - Au démarrage, l'agent lit d'abord le fichier canonique, puis l'applique : un appel d'outil de plus, mais le persona ne diverge jamais entre le wrapper et la source
 
 ## Modèle et effort par agent
