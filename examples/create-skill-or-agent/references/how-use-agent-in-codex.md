@@ -19,13 +19,22 @@ Lis et applique la persona définie dans .agents/atlas-product.md avant de faire
 """
 ```
 
+`name`, `description` et `developer_instructions` sont obligatoires. `name` identifie l'agent ; nommer le fichier comme lui est une convention.
+
 Emplacement : `.codex/agents/<nom>.toml` (projet) ou `~/.codex/agents/<nom>.toml` (global).
+
+## Champs optionnels
+
+- `model`, `model_reasoning_effort` (les niveaux disponibles dépendent du modèle), `model_reasoning_summary`, `model_verbosity` : sans eux, l'agent hérite du parent
+- Pour réduire ce que l'agent peut faire : `features.shell_tool`, `features.apps`, `features.plugins`, `features.memories`, `features.request_permissions_tool` à `false`, `skills.config` pour désactiver un skill
+
+Un fichier d'agent ne peut pas modifier les permissions ni les connexions de la session : `sandbox_mode`, `approval_policy`, `model_provider` et `mcp_servers` placés dedans ne remplacent pas la configuration du parent. Ils se règlent sur la session parente.
 
 ## Utilisation
 
-Codex ne délègue pas automatiquement comme Claude Code. On invoque l'agent explicitement par son `name`, dans un prompt ou dans `AGENTS.md` : *« Demande à `atlas-product` de rédiger la User Story de cette demande »*.
+Codex ne délègue pas automatiquement comme Claude Code : `description` est un guide pour l'humain et pour les consignes qui nomment l'agent, pas un critère de sélection automatique. Les versions locales de Codex lancent un agent sur demande directe, ou quand un `AGENTS.md` ou un skill applicable le demande : *« Demande à `atlas-product` de rédiger la User Story de cette demande »*. La délégation proactive (niveau « Ultra ») est documentée pour ChatGPT, pas pour Codex en local. `/subagents` dans le CLI liste les agents en cours.
 
-Source — vérifier les noms de champs actuels avant de s'y fier : https://developers.openai.com/codex/subagents
+Source — vérifier les noms de champs actuels avant de s'y fier : https://learn.chatgpt.com/docs/agent-configuration/subagents (l'ancienne adresse `developers.openai.com/codex/subagents` y redirige)
 
 ## Commandes de livraison
 
