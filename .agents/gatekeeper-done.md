@@ -45,4 +45,4 @@ La checklist de Definition of Done avec une preuve par ligne (commande lancée e
 ## Skills associés
 
 - `definition-of-done`
-- `design-brief`, pour une interface qui a un brief de design
+- `plan-design`, pour une interface qui a un brief de design

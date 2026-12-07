@@ -11,7 +11,7 @@ Interroger l'utilisateur sans relâche sur une idée, un plan ou une décision, 
 
 - Une demande tient en une phrase et cache plusieurs décisions
 - L'utilisateur veut éprouver son idée, son plan ou un choix technique avant de s'engager
-- Avant `user-story-writing`, `implementation-plan` ou `adr-writing`, quand le besoin n'est pas clair
+- Avant `user-story-writing`, `plan-implementation` ou `adr-writing`, quand le besoin n'est pas clair
 - L'utilisateur emploie un déclencheur du type « grille-moi » ou « challenge mon plan »
 
 ## Principe : l'arbre de décisions

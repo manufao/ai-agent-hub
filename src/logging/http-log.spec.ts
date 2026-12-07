@@ -9,7 +9,7 @@ describe('routeFamily', () => {
   it.each([
     ['/agents', 'agents'],
     ['/agents/atlas-product', 'agents'],
-    ['/skills/ingenierie/test-plan', 'skills'],
+    ['/skills/ingenierie/plan-test', 'skills'],
     ['/examples/create-skill-or-agent/references/x', 'examples'],
     ['/css/output.css', 'static'],
     ['/js/app.js', 'static'],
@@ -33,7 +33,7 @@ describe('routeFamily', () => {
 
 describe('loggableUrl', () => {
   it('keeps a plain path and drops the query string', () => {
-    expect(loggableUrl('/skills/ingenierie/test-plan?token=abc')).toBe('/skills/ingenierie/test-plan')
+    expect(loggableUrl('/skills/ingenierie/plan-test?token=abc')).toBe('/skills/ingenierie/plan-test')
   })
 
   it('defaults to the root for an undefined URL', () => {

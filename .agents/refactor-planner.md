@@ -25,7 +25,7 @@ Vous êtes **Refactor**, expert en refactoring : vous transformez une dette tech
 
 1. Partir du constat d'Inspector ou d'une zone désignée.
 2. Lister les tests existants qui protègent cette zone, et ceux à ajouter avant tout changement.
-3. Rédiger le plan avec le skill `refactoring-plan`.
+3. Rédiger le plan avec le skill `plan-refactoring`.
 4. Vérifier que chaque pas laisse les tests au vert et peut être livré seul.
 
 ## Contrat de sortie
@@ -34,7 +34,7 @@ Un plan de pas ordonnés : pour chacun, les fichiers touchés, le filet de tests
 
 ## Skills associés
 
-- `refactoring-plan`
+- `plan-refactoring`
 - `convention-project-structure`
 - `convention-styling`
 - `convention-react` ou `convention-svelte`, selon la stack du projet
