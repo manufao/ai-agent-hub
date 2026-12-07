@@ -1,12 +1,25 @@
 # Utiliser un agent canonique avec Cursor
 
-Cursor n'a pas d'équivalent direct à un « fichier de subagent » comme Claude Code ou Codex. Le mécanisme le plus proche pour packager un persona réutilisable est une règle à portée définie (`.mdc`).
+Cursor propose deux mécanismes pour packager un persona réutilisable, qui ne se comportent pas pareil :
 
-## Pourquoi ne pas dupliquer
+| Mise en place | Fichier | Contexte isolé | Utilisation automatique | Déclenchée par |
+|---|---|---|---|---|
+| Subagent | `.cursor/agents/<nom>.md` | oui | oui, via `description` | Cursor, `/<nom>` ou une mention dans le prompt |
+| Règle | `.cursor/rules/<nom>.mdc` | non : injectée dans l'agent courant | oui (« Apply Intelligently ») ou par `globs` | l'agent, ou `@<nom>` dans le chat |
 
-Les règles `.mdc` de Cursor supportent la mention `@fichier` : Cursor attache automatiquement le contenu de ce fichier au contexte de la règle quand elle se charge. C'est une fonctionnalité native, pas un contournement : la règle ne peut donc jamais diverger de sa source.
+Ce dépôt utilise les règles (voir plus bas). Les subagents sont l'alternative quand on veut un contexte isolé.
 
-`description` doit rester écrite en clair : c'est ce que l'agent de Cursor lit pour décider si la règle est pertinente, avant d'attacher quoi que ce soit.
+## Subagent
+
+Même format que Claude Code : Markdown avec frontmatter `name` (facultatif, repris du nom du fichier), `description`, `model` (`inherit` ou un identifiant de modèle), `readonly` (aucune modification de fichier) et `is_background` (n'attend pas la fin). Le corps peut se limiter à lire le fichier canonique, comme pour Claude Code.
+
+Emplacement : `.cursor/agents/<nom>.md` (projet) ou `~/.cursor/agents/<nom>.md` (personnel). Cursor lit aussi `.claude/agents/` et `~/.claude/agents/` : un wrapper Claude Code y est repris tel quel. En cas de nom en double, `.cursor/` l'emporte. Le CLI `cursor-agent` et les Cloud Agents ne lisent que `.cursor/agents/` du projet, pas les dossiers personnels.
+
+## Règle : pourquoi ne pas dupliquer
+
+Les règles `.mdc` de Cursor supportent la mention `@fichier`, qui indique à l'agent où lire : le contenu du fichier n'est pas inséré dans le prompt, l'agent l'ouvre avec ses outils quand il en a besoin. La règle ne peut donc pas diverger de sa source, mais ce qui doit toujours être dans le contexte doit être écrit dans le corps de la règle.
+
+`description` doit rester écrite en clair : c'est ce que l'agent de Cursor lit pour décider si la règle est pertinente, avant de lire quoi que ce soit.
 
 ## Étapes
 
@@ -19,7 +32,7 @@ Les règles `.mdc` de Cursor supportent la mention `@fichier` : Cursor attache a
    ---
    ```
 
-   Ne pas renseigner `globs` sauf si le persona ne doit s'appliquer qu'à certains fichiers.
+   Ne pas renseigner `globs` sauf si le persona ne doit s'appliquer qu'à certains fichiers. `alwaysApply: true` chargerait le persona dans toutes les conversations : à éviter.
 
 2. Corps : référencer le fichier canonique plutôt que de le coller :
 
@@ -29,18 +42,18 @@ Les règles `.mdc` de Cursor supportent la mention `@fichier` : Cursor attache a
    Applique la persona ci-dessus telle quelle : son Périmètre, son Hors périmètre, son Processus et son Contrat de sortie.
    ```
 
-3. Emplacement : `.cursor/rules/<nom>.mdc`
+3. Emplacement : `.cursor/rules/<nom>.mdc`. Un simple `.md` dans ce dossier est ignoré (pas de frontmatter).
 
 ## Utilisation
 
-- **Agent-Requested** : Cursor lit `description` et décide seul de charger la règle
-- **Manuel** : mention explicite `@<nom>` dans le chat
+- **Apply Intelligently** (`alwaysApply: false`, `description` sans `globs`) : Cursor lit `description` et décide seul de charger la règle
+- **Apply Manually** (ni `description` ni `globs`) : mention explicite `@<nom>` dans le chat
 
 ## Différence avec Claude Code et Codex
 
-Une règle Cursor injecte du contenu dans le contexte de l'agent *courant* : elle ne s'exécute pas dans une fenêtre de contexte isolée comme un subagent Claude Code ou un agent Codex.
+Une règle Cursor injecte du contenu dans le contexte de l'agent *courant* : elle ne s'exécute pas dans une fenêtre de contexte isolée comme un subagent Claude Code, un agent Codex ou un subagent Cursor.
 
-La syntaxe `@fichier` dans les règles s'est comportée de façon incohérente selon les versions de Cursor — à vérifier avant de s'y fier : https://cursor.com/docs/context/skills
+Source — vérifier les noms de champs actuels avant de s'y fier : https://cursor.com/docs/subagents et https://cursor.com/docs/context/rules. Ces adresses redirigent aujourd'hui vers `docs.grok.com/build/agents-window/…`, une documentation « Grok Build » qui décrit les mêmes formats `.cursor/` : vérifier que la page correspond bien à l'outil utilisé.
 
 ## Commandes de livraison
 
