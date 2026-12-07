@@ -21,7 +21,7 @@ Before adding an agent or a skill, read `examples/create-skill-or-agent/SKILL.md
 ## Conventions
 
 - 100% test coverage on all of `src/**/*.ts` (thresholds in `vitest.config.ts`) — every new controller/module must be tested accordingly
-- User stories and their tasks live in GitHub issues (labels `us`, `tache`, `brouillon`, `prete`, `decoupee`). Only the Styx agent writes to them, after the user validated the text in the conversation; a pull request description holds nothing but `Closes #N` lines
+- User stories and their tasks live in GitHub issues (labels `us`, `tache`, `brouillon`, `prete`, `decoupee`). Only the Styx agent writes to them, on the call of another agent, which is responsible for having the user's validation of the text beforehand; a pull request description holds nothing but `Closes #N` lines
 - Blueprint, Forge, Pulse and Specimen save their plans in `.docs/plans/<date>-<subject>/` (see `.docs/plans/README.md`). Plans are working documents kept out of git: only `.docs/plans/README.md` is versioned
 - No front-end framework: rendering is server-side with EJS, see `views/`
 - Log through `src/logging/logger.ts`, never `console.*`. Never log user-supplied values or file contents, and log URLs without their query string (`loggableUrl`). Unexpected errors are not caught in controllers: they reach the router, which logs them and answers a static 500 page

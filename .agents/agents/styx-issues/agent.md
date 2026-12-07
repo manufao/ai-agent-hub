@@ -1,6 +1,6 @@
 ---
 name: styx-issues
-description: "Liaison avec la forge (GitHub ou GitLab) : publie et relit les issues (User Stories, tâches, labels d'état) après validation de l'utilisateur"
+description: "Liaison avec la forge (GitHub ou GitLab) : publie et relit les issues (User Stories, tâches, labels d'état) sur appel d'un agent"
 ---
 
 # Styx Issues
