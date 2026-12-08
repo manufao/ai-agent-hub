@@ -1,169 +1,136 @@
-# AI Agent Hub
+<p align="center">
+  <img src="docs/images/banner.webp" alt="Three hubs, each linked to a ring of fifteen smaller nodes, on an indigo gradient: a central hub shared by many agents.">
+</p>
 
-An open-source collection of reusable AI agents that can be shared across different projects. This repository serves as a central hub where developers can store, share, and discover AI agent configurations.
+<p align="center">
+  <img src="docs/images/logo.svg" alt="AI Agent Hub logo: a central hub linked to a ring of fifteen agents" width="120">
+</p>
 
-> Project bootstrapped using [create-nodejs-ts](https://github.com/vitorsalgado/create-nodejs-ts) - A starter toolkit for Node.js applications with TypeScript, testing, linting, and formatting pre-configured.
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=32&center=true&vCenter=true&width=640&height=50&lines=AI+Agent+Hub;Reusable+AI+agents+and+skills&color=F0F6FC">
+    <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=32&center=true&vCenter=true&width=640&height=50&lines=AI+Agent+Hub;Reusable+AI+agents+and+skills&color=1F2328" alt="AI Agent Hub. Reusable AI agents and skills.">
+  </picture>
+</h1>
 
-## Overview
+<p align="center">
+  An open-source collection of AI agents and skills shared across projects and tools, with a website to browse them.
+</p>
 
-**AI Agent Hub** provides a web interface to browse and explore AI agents and skills, organized by category with a sidebar navigation. Contributors can add their own agents and skills and benefit from community contributions. See `.agents/README.md` for the site's own overview, and `examples/create-skill-or-agent/SKILL.md` for how to contribute one.
+<p align="center">
+  <a href="https://github.com/manufao/ai-agent-hub/actions/workflows/ci.yml"><img src="https://github.com/manufao/ai-agent-hub/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/manufao/ai-agent-hub/actions/workflows/security-scan.yml"><img src="https://github.com/manufao/ai-agent-hub/actions/workflows/security-scan.yml/badge.svg" alt="Security scan status"></a>
+  <img src="https://img.shields.io/badge/coverage-100%25-brightgreen" alt="Test coverage: 100%">
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6">
+  <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2024-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 24 or later">
+  <img src="https://img.shields.io/badge/pnpm-12-F69220?logo=pnpm&logoColor=white" alt="pnpm 12">
+  <img src="https://img.shields.io/badge/tests-Vitest-6E9F18?logo=vitest&logoColor=white" alt="Tests with Vitest">
+  <img src="https://img.shields.io/badge/lint-ESLint-4B32C3?logo=eslint&logoColor=white" alt="Lint with ESLint">
+  <img src="https://img.shields.io/badge/format-Prettier-F7B93E?logo=prettier&logoColor=black" alt="Format with Prettier">
+  <img src="https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white" alt="Conventional Commits">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-## Getting Started
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=ts,nodejs,tailwind,pnpm,vitest,docker,githubactions" alt="TypeScript, Node.js, Tailwind CSS, pnpm, Vitest, Docker, GitHub Actions">
+</p>
 
-### Prerequisites
+## What it is
 
-**Option 1 - Docker (Recommended):**
-- Docker
-- Docker Compose
+AI Agent Hub stores agents and skills once and exposes them to every AI coding tool, then serves them as a website (in French) so they are easy to browse.
 
-**Option 2 - Local Development:**
-- Node.js (v24+)
-- pnpm (v12+)
+- **Agents** are personas, one canonical file each in `.agents/<name>.md`, with a thin wrapper per tool (Claude Code, Codex CLI, Cursor, Gemini CLI, opencode).
+- **Skills** follow the open [Agent Skills](https://agentskills.io) format and live in `.agents/skills/<category>/<name>/SKILL.md`.
+- **Examples** in `examples/<name>/` show how to put them to work.
 
-### Quick Start with Docker
+The site is a native Node.js HTTP server with EJS views and Tailwind CSS, no front-end framework.
 
-1. Clone the repository:
+## Prerequisites
+
+- Docker and Docker Compose, **or**
+- Node.js 24 or later and pnpm 12 or later
+
+## Getting started
+
+With Docker (dependencies, CSS build, hot reload):
+
 ```bash
 git clone https://github.com/manufao/ai-agent-hub.git
 cd ai-agent-hub
-```
-
-2. Start the development environment:
-```bash
 make up
 ```
 
-Or using docker compose directly:
-```bash
-docker compose -f ./docker/compose/docker-compose.dev.yml up
-```
+Without Docker:
 
-3. Open your browser at [http://localhost:3000](http://localhost:3000)
-
-The Docker setup automatically:
-- Installs all dependencies
-- Builds Tailwind CSS
-- Starts the development server with hot reload
-- Watches for file changes
-
-**Stop the server:**
-```bash
-make down
-```
-
-### Local Development (without Docker)
-
-If you prefer to run without Docker:
-
-1. Install dependencies:
 ```bash
 pnpm install
-```
-
-2. Start the development server:
-```bash
 pnpm run start:dev
 ```
 
-The `start:dev` script automatically builds CSS and starts the server with hot reload.
+Then open [http://localhost:3000](http://localhost:3000). `make down` stops the Docker environment.
 
-3. Open your browser at [http://localhost:3000](http://localhost:3000)
+| Page                                       | Content                                                    |
+| ------------------------------------------ | ---------------------------------------------------------- |
+| `/`                                        | Overview (`.agents/README.md`)                             |
+| `/agents/<name>`                           | One agent persona                                          |
+| `/skills`, `/skills/<category>/<name>`     | Skills, grouped by category                                |
+| `/examples/<name>`                         | One implementation example                                 |
+| `/health`                                  | `200 ok` when `.agents/` is readable, `503` otherwise      |
 
-### Site Pages
+Configuration is read from the environment: `PORT` (default `3000`) and `LOG_LEVEL` (`debug`, `info`, `warn`, `error` or `silent`; default `info`). The server logs one JSON line per event on stdout, never user-supplied values or file contents.
 
-Once the server is running:
+## Commands
 
-- `/` - Overview (`.agents/README.md`)
-- `/agents/<name>` - An agent persona (`.agents/<name>.md`)
-- `/skills`, `/skills/<category>`, `/skills/<category>/<name>` - Skills, grouped by category
-- `/examples/<name>` - Implementation examples (`examples/<name>/SKILL.md`)
-- `/health` - Health check: `200 ok` when `.agents/` is readable, `503` otherwise
+| Command                      | What it does                                                                           |
+| ---------------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm run start:dev`         | Build the CSS and start the server with hot reload                                     |
+| `pnpm run build`             | Build the CSS and compile TypeScript to `dist/`                                        |
+| `pnpm start`                 | Run the compiled server                                                                |
+| `pnpm test`                  | Run the tests once                                                                     |
+| `pnpm run test:watch`        | Run the tests in watch mode                                                            |
+| `pnpm run test:ci`           | Run the tests with coverage, failing below 100%                                        |
+| `pnpm run test:types`        | Type-check sources and tests                                                           |
+| `pnpm run lint`              | Lint with ESLint                                                                       |
+| `pnpm run format`            | Format with Prettier (`format:check` only checks)                                      |
+| `pnpm run check:content`     | Check content coherence: wrappers, skill headers, `.claude/skills/` links              |
+| `pnpm run security:check`    | Dependency audit, secret scan and lint                                                 |
+| `make check`                 | Everything the CI runs: content, format, lint, types, coverage, build, audit           |
+| `make up` / `down` / `clean` | Start, stop and clean the Docker development environment                               |
 
-### Other Available Commands
+## Tests
 
-- `make check` - Run every CI check (content coherence, format, lint, types, coverage, build, audit)
-- `pnpm run check:content` - Check content coherence: every persona has its five wrappers, wrappers point to their persona, skill headers match their folder, `.claude/skills/` links resolve (also run by `make check` and CI)
-- `make up` - Start Docker development environment
-- `make down` - Stop Docker environment
-- `make clean` - Clean Docker volumes
-- `pnpm run build` - Build for production
-- `pnpm test` - Run tests
-- `pnpm run test:watch` - Run tests in watch mode
-- `pnpm run test:types` - Type-check sources and tests
-- `pnpm run lint` - Lint code
-- `pnpm run format` - Format code with Prettier
-- `pnpm run security:check` - Run dependency audit and secret scan
+Vitest runs every `*.spec.ts` file. Coverage is required at 100% on all of `src/**/*.ts`, so every new module ships with its tests. `make check` is the gate to pass before a pull request.
 
-### Observability and troubleshooting
+## Deployment
 
-The server writes one JSON line per event on stdout (`docker compose logs` or `pnpm start`). Set `LOG_LEVEL` (`debug`, `info`, `warn`, `error`, `silent`; default `info`) to change the verbosity. Logs never contain user-supplied values or file contents: a 404 is logged with its route family only, and a request URL is logged without its query string.
+`docker/prod/Dockerfile` builds a production image: a multi-stage build ending on a distroless Node.js 24 image, run as `nobody` with production dependencies only.
 
-| Event | Level | Meaning | What to do |
-| --- | --- | --- | --- |
-| `startup.listening` | info | The server is up | Nothing |
-| `startup.port_in_use` | error | The port is already taken | Stop the other process or change `PORT` |
-| `startup.invalid_port` | error | `PORT` is not an integer between 0 and 65535 | Fix `PORT` |
-| `startup.content_dir_missing` | error | `.agents/`, `.agents/skills/` or `examples/` is missing (see `missing`) | Restore the folder; the server did not start |
-| `content.unreadable` | error | A content file cannot be read (see `file`); the site skips it and keeps running | Fix the permissions or the file |
-| `content.frontmatter_invalid` | warn | A frontmatter block is opened with `---` but never closed (see `file`) | Close it with `---` |
-| `http.not_found` | info | A page does not exist (see `route`) | Nothing if isolated; look for a broken link if frequent |
-| `http.unhandled` | error | An unexpected error; the visitor got a generic 500 page (stack in `err`) | Read the stack, reproduce with the logged `url` |
+## Quality and security
 
-The two content events are logged once per file until the server restarts. Out of scope for now: response-time metrics and alerting, which only make sense once the site is deployed and monitored.
+- Husky hooks: Gitleaks and lint-staged before a commit, commitlint on the message, and a block on direct pushes to `main` or `master`.
+- Conventional Commits, squash merges, and a CI that runs the same checks as `make check`.
+- A weekly security scan: OSV-Scanner for dependencies, Gitleaks for secrets, Semgrep for static analysis, OWASP ZAP for the running site.
+- Dependabot opens grouped weekly updates, with a 7-day cooldown on new releases.
 
-### Using the agents in other repositories
+## Using the agents in other projects
 
-The wrappers point to `.agents/<name>.md`, a path that only exists here. Run the sync script once per machine, and again after changing an agent or a persona (including after a `git pull`), to install them for a tool:
+The wrappers point to `.agents/<name>.md`, a path that only exists in this clone. Install them for a tool with the sync script, and run it again after pulling changes:
 
 ```bash
-scripts/sync-agents.sh <claude-code|opencode|codex|antigravity>  # user-level install
-scripts/sync-agents.sh cursor <project-dir>                      # Cursor has no global location
-scripts/sync-agents.sh --dry-run <tool>                          # preview, writes nothing
+scripts/sync-agents.sh <claude-code|opencode|codex|antigravity>
+scripts/sync-agents.sh cursor <project-dir>
+scripts/sync-agents.sh --dry-run <tool>
 ```
 
-Each installed agent is the wrapper's header (name, description, tools, model, effort…) followed by the content of its persona, without the persona's frontmatter: the agent starts with its persona and has no file to read. The model of each agent is therefore set in the wrapper's header. Remaining `.agents/` paths are rewritten as absolute paths to this clone, and the skills are symlinked. For opencode, the script also merges the `provider` and `agent` sections of `opencode.json` (the latter sets the model of opencode's built-in `build` agent) into `~/.config/opencode/opencode.json`, the global config opencode reads in every repository, so the models the agents reference exist outside this clone; it warns about Ollama models the agents reference that are not installed. The script stops if a wrapper references no persona or if the persona is missing. The script itself only orchestrates: shared steps live in `scripts/sync-agents/common.sh`, and each tool has its own `scripts/sync-agents/<tool>.sh` with its locations and its extra steps; to support a new tool, add a file there. See `examples/create-skill-or-agent/references/how-use-agent-in-opencode.md` for how to choose a model per agent with opencode.
+Per-tool guides are in `examples/create-skill-or-agent/references/`.
 
-#### Delivery commands (`git push`, `gh pr create`, `glab mr create`)
+## Contributing
 
-Only courier-git delivers. Each tool enforces this as far as its permission model allows:
-
-- **Claude Code**: courier-git's header declares a `PreToolUse` hook (`node "$CLAUDE_PROJECT_DIR/.agents/hooks/allow-delivery.ts"`) that runs only while that agent works. It allows without a prompt an allowlist of exact forms: `git push [-u] origin <branch>` (never `main` or `master`), and `gh pr create` / `glab mr create` with a closed set of options. The command is split into words with a strict grammar (safe characters, or whole quoted texts without `$`, backtick, backslash or `!`); anything else gets no decision and goes through the usual permissions. Tests: `.agents/hooks/allow-delivery.spec.ts`, run by `make check`. Every other agent and the main session keep the usual permissions.
-- **opencode**: per-agent `permission.bash` rules. courier-git allows the simple forms only (anything else asks; force, delete, mirror, `--no-verify` and pushes to `main`/`master` are denied wherever the option sits); every other agent, and the built-in `build`, `plan`, `general` and `explore` agents (`opencode.json`), deny them, including behind a global option or a launcher (`git -C . push`, `pnpm exec git push`).
-- **Codex CLI, Cursor, Antigravity**: these tools have no per-agent command permissions, so the delivery commands always ask for confirmation, for every agent, courier-git included, as do the forms that can hide one (`gh pr new`, `git -C`, `pnpm exec`, `npx`, `env`…). The sync script installs `.codex/rules/delivery.rules` into `~/.codex/rules/`, merges `.cursor/hooks.json` (hook `.agents/hooks/ask-delivery.sh`, `failClosed`) into the user-level `~/.cursor/hooks.json`, and adds `permissions.ask` rules to `~/.gemini/antigravity-cli/settings.json`. Existing rules and hooks are kept; a previous version of this repository's Cursor hook is replaced.
-
-These are guard rails, not a sandbox: a custom script that pushes is not recognised.
-
-## Technology Stack
-
-- **Runtime**: Node.js 24 with TypeScript 6
-- **Server**: Native HTTP server (no Express)
-- **Templating**: EJS 7
-- **Styling**: Tailwind CSS v4
-- **Markdown**: marked 18
-- **Logging**: pino 10 (JSON lines on stdout)
-- **Testing**: Vitest 5
-- **Linting**: ESLint 10 with typescript-eslint 8 (flat config)
-- **Formatting**: Prettier 3
-- **Git Hooks**: Husky 9, lint-staged 17, commitlint 21
-- **Dev Server**: tsx
-- **Package Manager**: pnpm 12
-- **Security**: OSV-Scanner (dependencies, on trial in place of pnpm audit), Gitleaks (secret scanning), Semgrep (SAST), OWASP ZAP (DAST)
-
-## How to Contribute
-
-We welcome contributions! Here's how you can help:
-
-1. Fork this repository
-2. Create a new branch for your agent or skill
-3. Follow `examples/create-skill-or-agent/SKILL.md` to add a new agent (`.agents/<name>.md`) or skill (`.agents/skills/<category>/<name>/SKILL.md`)
-4. Test your changes locally
-5. Submit a pull request
-
+1. Fork this repository and create a branch.
+2. Add an agent or a skill by following `examples/create-skill-or-agent/SKILL.md`.
+3. Run `make check`.
+4. Open a pull request.
 
 ## License
 
-MIT
-
-## Author
-
-Emmanuel Maravilha 
+[MIT](LICENSE), by Emmanuel Maravilha.
