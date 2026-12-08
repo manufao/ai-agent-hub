@@ -121,3 +121,8 @@ public/css/output.css
 
 # Security audits produced by the audit-security skill: never commit unfixed findings
 .docs/security-audit/
+
+# Only pnpm is used
+package-lock.json
+yarn.lock
+projectStructure.cache.json
