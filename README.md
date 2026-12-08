@@ -22,11 +22,11 @@
   <a href="https://github.com/manufao/ai-agent-hub/actions/workflows/security-scan.yml"><img src="https://github.com/manufao/ai-agent-hub/actions/workflows/security-scan.yml/badge.svg" alt="Security scan status"></a>
   <img src="https://img.shields.io/badge/coverage-100%25-brightgreen" alt="Test coverage: 100%">
   <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6">
-  <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2024-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 24 or later">
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D%2024-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 24 or later">
   <img src="https://img.shields.io/badge/pnpm-12-F69220?logo=pnpm&logoColor=white" alt="pnpm 12">
   <img src="https://img.shields.io/badge/tests-Vitest-6E9F18?logo=vitest&logoColor=white" alt="Tests with Vitest">
   <img src="https://img.shields.io/badge/lint-ESLint-4B32C3?logo=eslint&logoColor=white" alt="Lint with ESLint">
-  <img src="https://img.shields.io/badge/format-Prettier-F7B93E?logo=prettier&logoColor=black" alt="Format with Prettier">
+  <img src="https://img.shields.io/badge/format-Prettier-F7B93E" alt="Format with Prettier">
   <img src="https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white" alt="Conventional Commits">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -39,7 +39,7 @@
 
 AI Agent Hub stores agents and skills once and exposes them to every AI coding tool, then serves them as a website (in French) so they are easy to browse.
 
-- **Agents** are personas, one canonical file each in `.agents/<name>.md`, with a thin wrapper per tool (Claude Code, Codex CLI, Cursor, Gemini CLI, opencode).
+- **Agents** are personas, one canonical file each in `.agents/<name>.md`, with a thin wrapper per tool (Claude Code, Codex CLI, Cursor, Antigravity CLI, opencode).
 - **Skills** follow the open [Agent Skills](https://agentskills.io) format and live in `.agents/skills/<category>/<name>/SKILL.md`.
 - **Examples** in `examples/<name>/` show how to put them to work.
 
