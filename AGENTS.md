@@ -9,7 +9,7 @@ Node.js/TypeScript application (native HTTP server, no framework) + EJS + Tailwi
 
 The site UI and everything shown on it (homepage, agents, skills, examples) are in French. Repository documentation (this file, `README.md`) is in English.
 
-Before adding an agent or a skill, read `examples/create-skill-or-agent/SKILL.md`. It documents the convention (one canonical file plus a thin wrapper per tool) that avoids duplication across Claude Code, Codex CLI, Cursor and Gemini CLI.
+Before adding an agent or a skill, read `examples/create-skill-or-agent/SKILL.md`. It documents the convention (one canonical file plus a thin wrapper per tool) that avoids duplication across Claude Code, Codex CLI, Cursor and Antigravity (Gemini).
 
 ## Useful commands
 
@@ -26,4 +26,4 @@ Before adding an agent or a skill, read `examples/create-skill-or-agent/SKILL.md
 - No front-end framework: rendering is server-side with EJS, see `views/`
 - Log through `src/logging/logger.ts`, never `console.*`. Never log user-supplied values or file contents, and log URLs without their query string (`loggableUrl`). Unexpected errors are not caught in controllers: they reach the router, which logs them and answers a static 500 page
 - Routing is a home-grown mini-router (`src/routing/router.ts`) with no named parameters — each controller parses `req.url` itself
-- Skills are discovered natively from `.agents/skills/` by Codex CLI, Cursor, Gemini CLI and opencode. Claude Code only scans `.claude/skills/`, so each skill also needs a symlink there
+- Skills are discovered natively from `.agents/skills/` by Codex CLI, Cursor, Antigravity (Gemini) and opencode. Claude Code only scans `.claude/skills/`, so each skill also needs a symlink there
