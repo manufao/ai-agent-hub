@@ -1,6 +1,6 @@
 ---
 name: create-skill-or-agent
-description: "Explique comment ajouter un nouveau skill (format Agent Skills) ou un nouvel agent (persona canonique) à ce dépôt, compatible avec Claude Code, Codex CLI, Cursor et Gemini CLI. À utiliser pour packager une nouvelle expertise ou un nouveau persona réutilisable."
+description: "Explique comment ajouter un nouveau skill (format Agent Skills) ou un nouvel agent (persona canonique) à ce dépôt, compatible avec Claude Code, Codex CLI, Cursor et Antigravity (Gemini). À utiliser pour packager une nouvelle expertise ou un nouveau persona réutilisable."
 ---
 
 # Créer un skill ou un agent dans ce dépôt
@@ -10,7 +10,7 @@ description: "Explique comment ajouter un nouveau skill (format Agent Skills) ou
 Ce dépôt suit deux conventions distinctes, volontairement séparées :
 
 - **Un agent** (`.agents/<nom>.md`) : un persona complet (rôle, périmètre, processus), invoqué explicitement ou sollicité automatiquement. Il n'existe pas de standard commun entre les outils : chaque agent a donc un fichier canonique, plus un petit wrapper par outil qui le référence.
-- **Un skill** (`.agents/skills/<catégorie>/<nom>/SKILL.md`) : une expertise ou une procédure packagée au format ouvert [Agent Skills](https://agentskills.io). Un seul fichier suffit, lisible tel quel par Claude Code, Codex, Cursor et Gemini CLI (tous scannent `.agents/skills/`, sauf Claude Code, voir plus bas).
+- **Un skill** (`.agents/skills/<catégorie>/<nom>/SKILL.md`) : une expertise ou une procédure packagée au format ouvert [Agent Skills](https://agentskills.io). Un seul fichier suffit, lisible tel quel par Claude Code, Codex, Cursor et Antigravity (Gemini) (tous scannent `.agents/skills/`, sauf Claude Code, voir plus bas).
 
 ## Quand créer un skill plutôt qu'un agent
 
@@ -55,7 +55,7 @@ Ce dépôt suit deux conventions distinctes, volontairement séparées :
    ln -s ../../.agents/skills/<catégorie>/<nom> .claude/skills/<nom>
    ```
 
-   Codex CLI, Cursor, Gemini CLI et opencode découvrent `.agents/skills/` nativement : aucune étape supplémentaire pour eux.
+   Codex CLI, Cursor, Antigravity (Gemini) et opencode découvrent `.agents/skills/` nativement : aucune étape supplémentaire pour eux.
 
 ## Créer un agent
 

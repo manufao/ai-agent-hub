@@ -53,7 +53,7 @@ export function skillHero(skill: Skill): Hero {
     usage: [
       { label: 'Claude Code', value: `/${skill.slug}` },
       {
-        label: 'Codex CLI, Cursor, Gemini CLI',
+        label: 'Codex CLI, Cursor, Antigravity (Gemini)',
         value: `.agents/skills/${skill.category}/${skill.slug}/SKILL.md`,
       },
     ],
