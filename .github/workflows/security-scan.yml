@@ -122,6 +122,10 @@ jobs:
   # Job 4: OWASP ZAP Security Scan (DAST)
   zap-scan:
     name: OWASP ZAP Scan (DAST)
+    # The slowest job: it runs on the default branch, on the weekly schedule and
+    # on demand, not on every pull request. A skipped job counts as passed for
+    # the required check.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -202,4 +206,4 @@ jobs:
           echo "| Secret Scanning (Gitleaks) | ${{ needs.secret-scan.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Dependency Scanning (OSV-Scanner) | ${{ needs.dependency-scan.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| SAST (Semgrep) | ${{ needs.sast-scan.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| OWASP ZAP Scan (DAST) | ${{ needs.zap-scan.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| OWASP ZAP Scan (DAST) | ${{ needs.zap-scan.result == 'success' && '✅ Passed' || needs.zap-scan.result == 'skipped' && 'Skipped (default branch, schedule and manual runs only)' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
