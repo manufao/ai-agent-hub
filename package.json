@@ -19,7 +19,7 @@
     "format:check": "prettier \"./**\" --ignore-unknown --check",
     "security:audit": "pnpm audit --prod",
     "security:scan": "gitleaks detect --source . --redact -v",
-    "security:check": "pnpm run security:audit && pnpm run security:scan && pnpm run lint",
+    "check:security": "pnpm run security:audit && pnpm run security:scan && pnpm run lint",
     "test:watch": "vitest",
     "test:types": "tsc --noEmit -p tsconfig.test.json",
     "check:content": "vitest run src/content/content-coherence.spec.ts src/content/content-size.spec.ts"

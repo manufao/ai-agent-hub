@@ -93,7 +93,7 @@ Configuration is read from the environment: `PORT` (default `3000`) and `LOG_LEV
 | `pnpm run lint`              | Lint with ESLint                                                                       |
 | `pnpm run format`            | Format with Prettier (`format:check` only checks)                                      |
 | `pnpm run check:content`     | Check content coherence: wrappers, skill headers, `.claude/skills/` links              |
-| `pnpm run security:check`    | Dependency audit, secret scan and lint                                                 |
+| `pnpm run check:security`    | Dependency audit, secret scan and lint                                                 |
 | `make check`                 | Everything the CI runs: content, format, lint, types, coverage, build, audit           |
 | `make up` / `down` / `clean` | Start, stop and clean the Docker development environment                               |
 
