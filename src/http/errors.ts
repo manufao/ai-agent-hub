@@ -1,6 +1,7 @@
 import { IncomingMessage, ServerResponse } from 'http'
-import { logger } from '../logging/logger.js'
+
 import { loggableUrl } from '../logging/http-log.js'
+import { logger } from '../logging/logger.js'
 
 /** A self-contained error page: it must not depend on the content files, which may be the cause of the error. */
 const errorPage = (title: string, message: string): string =>

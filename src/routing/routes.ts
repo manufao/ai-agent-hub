@@ -1,14 +1,16 @@
-import { Router } from './router.js'
-import {
-  homeController,
-  agentController,
-  skillsController,
-  examplesController,
-  staticController,
-  licenseController,
-  healthController,
-} from '../controllers/index.js'
 import { marked } from 'marked'
+
+import {
+  agentController,
+  examplesController,
+  healthController,
+  homeController,
+  licenseController,
+  skillsController,
+  staticController,
+} from '../controllers/index.js'
+
+import { Router } from './router.js'
 
 // Configure marked
 marked.setOptions({

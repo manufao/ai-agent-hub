@@ -2,10 +2,12 @@
  * Test suite for the HTTP error responses
  */
 
-import { beforeEach, describe, expect, it, type Mock, type Mocked, vi } from 'vitest'
 import { IncomingMessage, ServerResponse } from 'http'
-import { handleServerError, sendNotFound } from './errors.js'
+import { beforeEach, describe, expect, it, type Mock, type Mocked, vi } from 'vitest'
+
 import { logger } from '../logging/logger.js'
+
+import { handleServerError, sendNotFound } from './errors.js'
 
 describe('http errors', () => {
   let mockRes: Mocked<Partial<ServerResponse>>

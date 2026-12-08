@@ -1,7 +1,8 @@
-import { readdirSync, existsSync } from 'fs'
-import { skillCategoryDirPath, skillCategoryReadmePath, skillFilePath, skillsDir, isSafeSegment } from './paths.js'
+import { existsSync, readdirSync } from 'fs'
+
 import { parseFrontmatter } from './frontmatter.js'
 import { extractSummary } from './markdown.js'
+import { isSafeSegment, skillCategoryDirPath, skillCategoryReadmePath, skillFilePath, skillsDir } from './paths.js'
 import { readContentFile, skipUnreadable } from './read-file.js'
 
 export interface SkillSummary {

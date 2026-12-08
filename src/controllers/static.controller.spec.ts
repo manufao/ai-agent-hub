@@ -2,8 +2,8 @@
  * Test suite for Static Controller
  */
 
-import { beforeEach, describe, expect, it, type Mock, type Mocked, vi } from 'vitest'
 import { IncomingMessage, ServerResponse } from 'http'
+import { beforeEach, describe, expect, it, type Mock, type Mocked, vi } from 'vitest'
 
 // Mock fs module
 vi.mock('fs', () => ({

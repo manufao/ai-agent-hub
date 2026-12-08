@@ -1,6 +1,8 @@
 import { readFileSync } from 'fs'
 import { relative } from 'path'
+
 import { logger } from '../logging/logger.js'
+
 import { hasUnterminatedFrontmatter } from './frontmatter.js'
 import { rootDir } from './paths.js'
 

@@ -1,7 +1,9 @@
 import { lstatSync, readFileSync, readlinkSync } from 'fs'
 import { isAbsolute, join, resolve } from 'path'
-import { checkAgents, isFile, listEntries, OPENS_FRONTMATTER, unterminatedFrontmatter } from './coherence-agents.js'
+
+import { checkAgents } from './coherence-agents.js'
 import { hasUnterminatedFrontmatter, parseFrontmatter } from './frontmatter.js'
+import { isFile, listEntries, OPENS_FRONTMATTER, unterminatedFrontmatter } from './fs-entries.js'
 
 export interface CoherenceReport {
   problems: string[]

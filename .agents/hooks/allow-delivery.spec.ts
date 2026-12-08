@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+
 import { describe, expect, it } from 'vitest'
+
 import { decide, isAllowedDelivery, isDeliverableBranch, splitWords } from './allow-delivery.js'
 
 const ALLOW = JSON.stringify({

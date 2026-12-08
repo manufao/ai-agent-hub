@@ -3,6 +3,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
+
 import { extractSummary, extractTitle, renderMarkdown, slugify } from './markdown.js'
 
 describe('extractTitle', () => {

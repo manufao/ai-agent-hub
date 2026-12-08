@@ -1,6 +1,7 @@
 import { statSync } from 'fs'
-import { relative } from 'path'
 import type { Server } from 'http'
+import { relative } from 'path'
+
 import { Config } from './config.js'
 import { agentsDir, examplesDir, rootDir, skillsDir } from './content/paths.js'
 import { logger } from './logging/logger.js'

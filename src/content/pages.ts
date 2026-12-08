@@ -1,7 +1,7 @@
 import type { Agent, AgentSummary } from './agents.js'
-import { categoryTitle, type Skill, type SkillSummary } from './skills.js'
 import type { Example, Reference } from './examples.js'
 import { extractTitle } from './markdown.js'
+import { categoryTitle, type Skill, type SkillSummary } from './skills.js'
 
 export interface UsageRow {
   label: string
