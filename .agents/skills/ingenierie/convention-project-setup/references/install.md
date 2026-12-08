@@ -19,7 +19,7 @@ Imposer aussi les versions d'outils : `"engines": { "node": ">=<version de .nvmr
 pnpm add -D eslint @eslint/js @eslint/compat typescript-eslint globals prettier \
   eslint-plugin-import-x eslint-import-resolver-typescript eslint-plugin-unicorn \
   eslint-plugin-simple-import-sort eslint-plugin-security eslint-plugin-no-secrets \
-  dependency-cruiser
+  eslint-plugin-project-structure dependency-cruiser
 # React
 pnpm add -D eslint-plugin-react-hooks eslint-plugin-react-refresh
 # Svelte
