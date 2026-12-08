@@ -14,7 +14,7 @@ Un bon plan permet de commencer à coder sans avoir à réfléchir à l'ordre. C
 
 ## Instructions
 
-1. Lire la tranche, ses critères d'acceptation et le code qu'elle touche, y compris les tests voisins.
+1. Lire la tranche, ses critères d'acceptation et le code qu'elle touche, y compris les tests voisins. Si le texte de la tâche (issue, User Story) n'est ni fourni dans la demande ni lisible avec les outils disponibles, s'arrêter et le demander : ne jamais écrire un plan à partir du titre seul.
 2. Repérer les conventions du dépôt à suivre : structure des dossiers, nommage, style de test.
 3. Ordonner les étapes du plus fondamental au plus visible, de façon que chacune compile et passe les tests.
 4. Pour chaque étape : les fichiers créés ou modifiés, ce qui change, et comment vérifier (test à lancer, comportement à observer).
