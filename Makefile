@@ -28,7 +28,7 @@ lint: ## Run static analysis
 	@pnpm run lint
 
 security: ## Run security audit and secret scan
-	@pnpm run security:check
+	@pnpm run check:security
 
 check: ## Run all checks for this project
 	@pnpm run check:content
