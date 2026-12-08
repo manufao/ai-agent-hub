@@ -5,7 +5,7 @@ description: "À utiliser pour écrire ou relire des tests unitaires et de compo
 
 # Conventions de tests unitaires
 
-Comment écrire un test. Quoi tester et à quel niveau relève de `test-plan`.
+Comment écrire un test. Quoi tester et à quel niveau relève de `plan-test`.
 
 ## Quand l'utiliser
 
