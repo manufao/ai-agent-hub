@@ -1,9 +1,10 @@
+import { existsSync, readFileSync, statSync } from 'fs'
 import { IncomingMessage, ServerResponse } from 'http'
-import { join, resolve, dirname, extname, sep } from 'path'
+import { dirname, extname, join, resolve, sep } from 'path'
 import { fileURLToPath } from 'url'
-import { readFileSync, existsSync, statSync } from 'fs'
+
 import { sendNotFound } from '../http/errors.js'
-import { decodeSegment, pathnameOf } from '../routing/url.js'
+import { decodeSegment, pathnameOf } from '../utils/url.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)

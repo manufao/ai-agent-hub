@@ -1,9 +1,10 @@
-import { IncomingMessage, ServerResponse } from 'http'
 import ejs from 'ejs'
+import { IncomingMessage, ServerResponse } from 'http'
+
 import { getExample, getReference, listExamples } from '../content/examples.js'
 import { renderMarkdown } from '../content/markdown.js'
 import { exampleHero, exampleRelated, referenceHero } from '../content/pages.js'
-import { decodeSegment, pathnameOf } from '../routing/url.js'
+import { decodeSegment, pathnameOf } from '../utils/url.js'
 import { renderPage } from '../view.js'
 
 const EXAMPLES_URL = /^\/examples(?:\/([^/]+))?(?:\/references\/([^/]+))?\/?$/

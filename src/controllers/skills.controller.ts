@@ -1,9 +1,10 @@
-import { IncomingMessage, ServerResponse } from 'http'
 import ejs from 'ejs'
-import { listCategories, getCategory, getSkill, type CategorySummary } from '../content/skills.js'
+import { IncomingMessage, ServerResponse } from 'http'
+
 import { renderMarkdown } from '../content/markdown.js'
 import { skillHero, skillRelated } from '../content/pages.js'
-import { decodeSegment, pathnameOf } from '../routing/url.js'
+import { type CategorySummary, getCategory, getSkill, listCategories } from '../content/skills.js'
+import { decodeSegment, pathnameOf } from '../utils/url.js'
 import { renderPage } from '../view.js'
 
 const SKILLS_URL = /^\/skills(?:\/([^/]+))?(?:\/([^/]+))?\/?$/

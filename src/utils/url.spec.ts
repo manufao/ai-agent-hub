@@ -3,6 +3,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
+
 import { decodeSegment, pathnameOf } from './url.js'
 
 describe('pathnameOf', () => {
