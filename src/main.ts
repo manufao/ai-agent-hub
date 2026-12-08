@@ -5,12 +5,14 @@
  * Minimal web server to display AGENTS.md with EJS and Tailwind CSS
  */
 
-import 'dotenv/config'
 import { createServer } from 'http'
+
 import { Config } from './config.js'
-import { logger } from './logging/logger.js'
 import { routeFamily } from './logging/http-log.js'
+import { logger } from './logging/logger.js'
 import router from './routing/routes.js'
+
+import 'dotenv/config'
 
 export default function main(_port: number = Config.port) {
   const server = createServer((req, res) => {

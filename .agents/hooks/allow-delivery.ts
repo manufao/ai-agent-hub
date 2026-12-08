@@ -48,13 +48,17 @@ export function splitWords(command: string): Word[] | null {
       length = quoted[0].length
     } else {
       const bare = rest.split(/[ \t]/, 1)[0]
-      if (!SAFE_WORD.test(bare)) return null
+      if (!SAFE_WORD.test(bare)) {
+        return null
+      }
       word = { value: bare, quoted: false }
       length = bare.length
     }
     rest = rest.slice(length)
     // Un mot se termine par un blanc ou par la fin : pas de collage
-    if (rest !== '' && !/^[ \t]/.test(rest)) return null
+    if (rest !== '' && !/^[ \t]/.test(rest)) {
+      return null
+    }
     words.push(word)
     rest = rest.replace(/^[ \t]+/, '')
   }
@@ -105,11 +109,17 @@ function areAllowedOptions(args: Word[], options: Record<string, OptionKind>): b
   for (let index = 0; index < args.length; index++) {
     const option = args[index]
     const kind = option.quoted ? undefined : options[option.value]
-    if (kind === undefined) return false
-    if (kind === 'flag') continue
+    if (kind === undefined) {
+      return false
+    }
+    if (kind === 'flag') {
+      continue
+    }
     index++
     const value = args[index]
-    if (!VALUE_CHECKS[kind](value)) return false
+    if (!VALUE_CHECKS[kind](value)) {
+      return false
+    }
   }
   return true
 }
@@ -150,10 +160,18 @@ const GLAB_MR_CREATE: Record<string, OptionKind> = {
 /** Vrai si la commande est une commande de livraison de la liste fermée. */
 export function isAllowedDelivery(command: string): boolean {
   const words = splitWords(command)
-  if (!words) return false
-  if (startsWith(words, 'git', 'push')) return isAllowedPush(words.slice(2))
-  if (startsWith(words, 'gh', 'pr', 'create')) return areAllowedOptions(words.slice(3), GH_PR_CREATE)
-  if (startsWith(words, 'glab', 'mr', 'create')) return areAllowedOptions(words.slice(3), GLAB_MR_CREATE)
+  if (!words) {
+    return false
+  }
+  if (startsWith(words, 'git', 'push')) {
+    return isAllowedPush(words.slice(2))
+  }
+  if (startsWith(words, 'gh', 'pr', 'create')) {
+    return areAllowedOptions(words.slice(3), GH_PR_CREATE)
+  }
+  if (startsWith(words, 'glab', 'mr', 'create')) {
+    return areAllowedOptions(words.slice(3), GLAB_MR_CREATE)
+  }
   return false
 }
 
@@ -169,7 +187,9 @@ export function decide(input: string): string {
   } catch {
     return ''
   }
-  if (typeof command !== 'string' || !isAllowedDelivery(command)) return ''
+  if (typeof command !== 'string' || !isAllowedDelivery(command)) {
+    return ''
+  }
   return JSON.stringify({
     hookSpecificOutput: {
       hookEventName: 'PreToolUse',

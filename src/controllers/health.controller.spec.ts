@@ -2,8 +2,8 @@
  * Test suite for the health controller
  */
 
-import { beforeEach, describe, expect, it, type Mock, type Mocked, vi } from 'vitest'
 import { IncomingMessage, ServerResponse } from 'http'
+import { beforeEach, describe, expect, it, type Mock, type Mocked, vi } from 'vitest'
 
 vi.mock('fs', () => ({
   statSync: vi.fn(),

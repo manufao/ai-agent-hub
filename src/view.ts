@@ -1,13 +1,14 @@
-import { ServerResponse } from 'http'
-import { readFileSync, statSync } from 'fs'
-import { join } from 'path'
 import ejs from 'ejs'
-import { rootDir } from './content/paths.js'
-import { listAgents, type AgentSummary } from './content/agents.js'
-import { listCategories, type CategorySummary } from './content/skills.js'
-import { listExamples, type ExampleSummary } from './content/examples.js'
+import { readFileSync, statSync } from 'fs'
+import { ServerResponse } from 'http'
+import { join } from 'path'
+
+import { type AgentSummary, listAgents } from './content/agents.js'
+import { type ExampleSummary, listExamples } from './content/examples.js'
 import type { Heading } from './content/markdown.js'
 import type { Hero, RelatedItem } from './content/pages.js'
+import { rootDir } from './content/paths.js'
+import { type CategorySummary, listCategories } from './content/skills.js'
 
 export interface NavData {
   agents: AgentSummary[]

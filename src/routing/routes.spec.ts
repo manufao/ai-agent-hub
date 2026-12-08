@@ -2,8 +2,8 @@
  * Test suite for Routes configuration
  */
 
-import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 import type { IncomingMessage, ServerResponse } from 'http'
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 
 // Mock the controllers before importing routes
 vi.mock('../controllers/index.js', () => ({

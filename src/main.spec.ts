@@ -2,10 +2,11 @@
  * Test suite for main.ts
  */
 
-import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
-import SuperTest from 'supertest'
 import type { Server } from 'http'
 import type { IncomingMessage, ServerResponse } from 'http'
+import SuperTest from 'supertest'
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
+
 import { logger } from './logging/logger.js'
 
 // Mock the router

@@ -3,6 +3,7 @@
  */
 
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
+
 import { logger } from '../logging/logger.js'
 
 vi.mock('fs', () => ({

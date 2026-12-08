@@ -1,7 +1,8 @@
 import { existsSync, lstatSync, type PathLike, readdirSync, readFileSync, readlinkSync, statSync } from 'fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { checkAgents } from './coherence-agents.js'
+
 import { checkContentCoherence, checkSkills } from './coherence.js'
+import { checkAgents } from './coherence-agents.js'
 
 vi.mock('fs', () => ({
   existsSync: vi.fn(),

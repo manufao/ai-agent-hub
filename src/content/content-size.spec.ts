@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { listAgents } from './agents.js'
 import { agentFilePath, skillFilePath } from './paths.js'
 import { readContentFile } from './read-file.js'

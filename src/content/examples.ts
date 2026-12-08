@@ -1,4 +1,7 @@
-import { readdirSync, existsSync } from 'fs'
+import { existsSync, readdirSync } from 'fs'
+
+import { parseFrontmatter } from './frontmatter.js'
+import { extractTitle } from './markdown.js'
 import {
   exampleFilePath,
   exampleReferenceFilePath,
@@ -6,8 +9,6 @@ import {
   examplesDir,
   isSafeSegment,
 } from './paths.js'
-import { parseFrontmatter } from './frontmatter.js'
-import { extractTitle } from './markdown.js'
 import { readContentFile, skipUnreadable } from './read-file.js'
 
 export interface ReferenceSummary {

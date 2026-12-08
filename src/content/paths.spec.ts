@@ -2,8 +2,9 @@
  * Test suite for path helpers
  */
 
-import { describe, expect, it } from 'vitest'
 import { join } from 'path'
+import { describe, expect, it } from 'vitest'
+
 import {
   agentFilePath,
   agentsDir,

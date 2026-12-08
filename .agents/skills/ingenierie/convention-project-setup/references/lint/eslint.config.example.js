@@ -9,6 +9,7 @@ import { importX } from 'eslint-plugin-import-x'
 import noSecrets from 'eslint-plugin-no-secrets'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import { projectStructurePlugin } from 'eslint-plugin-project-structure'
 import security from 'eslint-plugin-security'
 import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import unicorn from 'eslint-plugin-unicorn'
@@ -111,6 +112,32 @@ export default defineConfig(
               target: ['./src/lib', './src/data'],
               from: './src/hooks',
               message: 'lib and data must not depend on hooks.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Folder structure: only the folders and file names declared here are allowed under src/.
+    // Adapt the tree to the project; a new layer is declared here first.
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { 'project-structure': projectStructurePlugin },
+    rules: {
+      'project-structure/folder-structure': [
+        'error',
+        {
+          structure: [
+            {
+              name: 'src',
+              children: [
+                { name: '{kebab-case}.ts' },
+                { name: '{kebab-case}.spec.ts' },
+                { name: 'lib', children: [{ name: '{kebab-case}.ts' }, { name: '{kebab-case}.spec.ts' }] },
+                { name: 'data', children: [{ name: '{kebab-case}.ts' }] },
+                { name: 'hooks', children: [{ name: 'use{PascalCase}.ts' }, { name: 'use{PascalCase}.spec.ts' }] },
+                { name: 'components', children: [{ name: '{PascalCase}.tsx' }, { name: '{PascalCase}.spec.tsx' }] },
+              ],
             },
           ],
         },

@@ -3,10 +3,12 @@
  * Uses Jest mocks to verify handler calls
  */
 
-import { afterEach, beforeEach, describe, expect, it, type Mocked, vi } from 'vitest'
 import { IncomingMessage, ServerResponse } from 'http'
-import { Router } from './index.js'
+import { afterEach, beforeEach, describe, expect, it, type Mocked, vi } from 'vitest'
+
 import { logger } from '../logging/logger.js'
+
+import { Router } from './index.js'
 
 describe('Router', function () {
   let router: Router

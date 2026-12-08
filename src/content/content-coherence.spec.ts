@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { listAgents } from './agents.js'
 import { checkContentCoherence } from './coherence.js'
 import { rootDir } from './paths.js'

@@ -1,5 +1,6 @@
-import { IncomingMessage, ServerResponse } from 'http'
 import { statSync } from 'fs'
+import { IncomingMessage, ServerResponse } from 'http'
+
 import { agentsDir } from '../content/paths.js'
 
 /**

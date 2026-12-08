@@ -34,6 +34,7 @@ check: ## Run all checks for this project
 	@pnpm run check:content
 	@pnpm run format:check
 	@pnpm run lint
+	@pnpm run lint:deps
 	@pnpm run test:types
 	@pnpm run test:coverage
 	@pnpm run build

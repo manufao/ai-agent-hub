@@ -15,6 +15,7 @@ export default defineConfig({
       include: ['src/**/*.ts', '.agents/hooks/**/*.ts'],
       exclude: ['src/**/*.spec.ts', '.agents/hooks/**/*.spec.ts', 'src/index.ts', 'src/**/index.ts'],
       thresholds: {
+        perFile: true,
         branches: 100,
         functions: 100,
         lines: 100,

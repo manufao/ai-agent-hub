@@ -1,6 +1,7 @@
 import { IncomingMessage, ServerResponse } from 'http'
-import { pathnameOf } from './url.js'
+
 import { handleServerError, sendNotFound } from '../http/errors.js'
+import { pathnameOf } from '../utils/url.js'
 
 /**
  * Type for a route handler function

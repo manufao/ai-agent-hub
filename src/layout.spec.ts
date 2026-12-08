@@ -2,10 +2,11 @@
  * Test suite for the site layout template, rendered for real
  */
 
-import { describe, expect, it } from 'vitest'
+import ejs from 'ejs'
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import ejs from 'ejs'
+import { describe, expect, it } from 'vitest'
+
 import { rootDir } from './content/paths.js'
 
 const templatePath = join(rootDir, 'views', 'index.ejs')

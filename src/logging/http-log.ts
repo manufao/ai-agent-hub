@@ -1,5 +1,5 @@
 import { isSafeSegment } from '../content/paths.js'
-import { pathnameOf } from '../routing/url.js'
+import { pathnameOf } from '../utils/url.js'
 
 const MAX_LOGGED_PATH_LENGTH = 200
 

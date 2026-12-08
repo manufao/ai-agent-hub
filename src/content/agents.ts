@@ -1,7 +1,8 @@
 import { readdirSync, statSync } from 'fs'
-import { agentFilePath, agentsDir, isSafeSegment } from './paths.js'
+
 import { parseFrontmatter } from './frontmatter.js'
 import { extractSummary, extractTitle } from './markdown.js'
+import { agentFilePath, agentsDir, isSafeSegment } from './paths.js'
 import { readContentFile, skipUnreadable } from './read-file.js'
 
 export interface AgentSummary {

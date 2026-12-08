@@ -3,7 +3,9 @@
  */
 
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
+
 import { logger } from '../logging/logger.js'
+
 import { resetReportedProblems } from './read-file.js'
 
 vi.mock('fs', () => ({

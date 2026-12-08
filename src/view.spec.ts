@@ -2,8 +2,8 @@
  * Test suite for the shared page renderer
  */
 
-import { beforeEach, describe, expect, it, type Mock, type Mocked, vi } from 'vitest'
 import { ServerResponse } from 'http'
+import { beforeEach, describe, expect, it, type Mock, type Mocked, vi } from 'vitest'
 
 vi.mock('fs', () => ({
   readFileSync: vi.fn(),

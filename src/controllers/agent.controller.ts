@@ -1,9 +1,10 @@
-import { IncomingMessage, ServerResponse } from 'http'
 import ejs from 'ejs'
-import { getAgent, listAgents, type AgentSummary } from '../content/agents.js'
+import { IncomingMessage, ServerResponse } from 'http'
+
+import { type AgentSummary, getAgent, listAgents } from '../content/agents.js'
 import { renderMarkdown } from '../content/markdown.js'
 import { agentHero, agentRelated } from '../content/pages.js'
-import { decodeSegment, pathnameOf } from '../routing/url.js'
+import { decodeSegment, pathnameOf } from '../utils/url.js'
 import { renderPage } from '../view.js'
 
 const AGENT_URL = /^\/agents(?:\/([^/]+))?\/?$/
