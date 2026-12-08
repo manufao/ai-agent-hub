@@ -55,7 +55,7 @@ describe('skillHero', () => {
     expect(hero.description).toBe('Explains how to create a skill')
     expect(hero.usage).toEqual([
       { label: 'Claude Code', value: '/creer-un-skill' },
-      { label: 'Codex CLI, Cursor, Gemini CLI', value: '.agents/skills/ingenierie/creer-un-skill/SKILL.md' },
+      { label: 'Codex CLI, Cursor, Antigravity (Gemini)', value: '.agents/skills/ingenierie/creer-un-skill/SKILL.md' },
     ])
   })
 })
