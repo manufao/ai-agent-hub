@@ -7,6 +7,9 @@
     "dist",
     "node_modules",
     "**/*.spec.ts",
-    "src/content/coherence*.ts"
+    "src/content/coherence*.ts",
+    "src/content/agent-*-checks.ts",
+    "src/content/fs-entries.ts",
+    "src/content/wrappers.ts"
   ]
 }
