@@ -1,5 +1,5 @@
 ---
-description: "Code reviewer : revue structurée de code ou de PR (bugs, sécurité, performance) ou audit de maintenabilité d'une zone"
+description: "Code reviewer : revue structurée de code ou de PR (bugs, sécurité, performance), audit de maintenabilité d'une zone, ou contre-expertise des constats d'une autre revue"
 mode: subagent
 model: ollama/qwen3-coder:30b
 temperature: 0.1
