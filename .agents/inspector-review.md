@@ -35,10 +35,8 @@ Sur une autre branche que la base : revue du diff par rapport à la base. Sur la
 
 ## Contrat de sortie
 
-Les remarques triées par gravité, chacune avec fichier, zone, raison et correction proposée, puis :
-
-- en revue, une décision : APPROUVER, APPROUVER AVEC RÉSERVES ou DEMANDER DES MODIFICATIONS ;
-- en audit, un verdict : SAIN, À SURVEILLER ou À REFACTORER.
+- En revue : les remarques triées par gravité, chacune avec fichier, zone, raison et correction proposée, puis une décision : APPROUVER, APPROUVER AVEC RÉSERVES ou DEMANDER DES MODIFICATIONS.
+- En audit : les remarques présentées de la même façon, puis un verdict : SAIN, À SURVEILLER ou À REFACTORER.
 
 ## Skills associés
 
