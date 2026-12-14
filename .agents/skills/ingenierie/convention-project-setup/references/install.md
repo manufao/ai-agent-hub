@@ -13,6 +13,24 @@ Dans `package.json`, déclarer `"packageManager": "pnpm@<version>"` (voir `pnpm 
 
 Imposer aussi les versions d'outils : `"engines": { "node": ">=<version de .nvmrc>" }` dans `package.json`, et `engineStrict: true` dans `pnpm-workspace.yaml`. Sans ce réglage, pnpm n'applique pas le champ `engines` du projet, sans même un avertissement ; avec lui, `pnpm install` échoue sur une version de Node trop ancienne. pnpm 12 ne lit pas ce réglage dans `.npmrc` : `engine-strict=true` y reste sans effet. Garder `.nvmrc` et `engines` alignés, et la version de la CI (`node-version`) sur eux.
 
+Protéger la chaîne d'approvisionnement, toujours dans `pnpm-workspace.yaml` :
+
+```yaml
+# Chaîne d'approvisionnement : 7 jours d'attente avant d'installer une nouvelle version
+# (comme le `cooldown` de Dependabot), refus d'une version dont la preuve de publication
+# s'affaiblit, refus des sous-dépendances tirées d'une URL git ou d'une archive.
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+```
+
+Par défaut, `minimumReleaseAge` ne vaut qu'un jour et `trustPolicy` est désactivé ; `blockExoticSubdeps` est actif depuis pnpm 11, l'écrire documente le choix. Le `cooldown` de `.github/dependabot.yml` reste à 7 jours au moins, sinon les pull requests de Dependabot échouent à l'installation.
+
+pnpm revérifie chaque entrée du lockfile à chaque `pnpm install`, CI comprise (`trustLockfile` vaut `false`). Sur un projet existant, lancer `pnpm install` juste après l'ajout et traiter chaque refus :
+
+- `MINIMUM_RELEASE_AGE_VIOLATION` : la version a moins de 7 jours ; attendre la date indiquée. Seule exception, un correctif de sécurité qui ne peut pas attendre : l'ajouter à `minimumReleaseAgeExclude` en version exacte (`'paquet@1.2.3'`), l'avis (GHSA) en commentaire, et retirer l'entrée après 7 jours. Les pull requests de sécurité de Dependabot ignorent le `cooldown` et tombent dans ce cas.
+- `TRUST_DOWNGRADE` : une version publiée avant celle-ci avait une provenance ou un éditeur de confiance qu'elle n'a pas. Comparer sur le registre (`curl -s https://registry.npmjs.org/<paquet>`, champs `_npmUser.trustedPublisher` et `dist.attestations.provenance` de chaque version). Une version ancienne et très répandue, publiée à la main, est un faux positif (`chokidar@4.0.3`, `semver@6.3.1`) : l'ajouter à `trustPolicyExclude` en version exacte, la raison en commentaire. Une version récente dans ce cas est exactement ce que la règle doit arrêter : ne pas l'exclure, revenir à la version précédente.
+
 ## ESLint et Prettier
 
 ```bash
