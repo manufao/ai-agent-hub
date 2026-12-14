@@ -55,8 +55,8 @@ export * from './services'
 **Nommage.**
 
 - Composants en PascalCase. Hooks, stores et utilitaires en camelCase. Constantes en UPPER_SNAKE_CASE.
-- Suffixe selon le rôle : interfaces en `…Interface` (`OtrsTicketInterface`, jamais `OtrsTicket`), DTO en `…Dto`, services en `…Service`, modules en `…Module` quand le framework a cette notion, commandes en `…Command`.
-- Fichiers et dossiers en kebab-case, avec le rôle en suffixe : `otrs-ticket.interface.ts`, `http-otrs-client-config.dto.ts`, `user.service.ts`. Exception : un fichier de composant suit la casse imposée par le framework (`Carousel.tsx`, `Carousel.svelte`).
+- Suffixe selon le rôle : interfaces en `…Interface` (`OtrsTicketInterface`, jamais `OtrsTicket`), DTO en `…Dto`, services en `…Service`, modules en `…Module` quand le framework a cette notion, commandes en `…Command`, schémas de validation (zod) en `…Schema`, leur type inféré sans suffixe (`AdFormatIdSchema`, `type AdFormatId = z.infer<typeof AdFormatIdSchema>`).
+- Fichiers et dossiers en kebab-case, avec le rôle en suffixe : `otrs-ticket.interface.ts`, `http-otrs-client-config.dto.ts`, `user.service.ts`. Un fichier n'a qu'un rôle : `.interface.ts` (interfaces), `.type.ts` (alias de type), `.schema.ts` (schémas de validation et leurs types inférés), `.constants.ts` (constantes), `.util.ts` (fonction utilitaire générique), `.rule.ts` (règle métier pure), `.port.ts` (contrat qu'un adaptateur implémente), en plus des rôles du framework (`.dto.ts`, `.service.ts`, `.module.ts`, `.command.ts`). Exception : un fichier de composant suit la casse imposée par le framework (`Carousel.tsx`, `Carousel.svelte`).
 - Bibliothèques en kebab-case, sous l'espace de noms du projet quand il en a un (`@<projet>/<nom-de-lib>`).
 - Tests : nom du fichier testé + `.test.ts` ou `.spec.ts`.
 
