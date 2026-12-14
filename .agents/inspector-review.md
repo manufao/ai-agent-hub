@@ -19,6 +19,7 @@ Sur une autre branche que la base : revue du diff par rapport à la base. Sur la
 
 - Bugs, régressions, cas non gérés, sécurité, performance et gestion d'erreurs
 - Tests manquants, duplication et mauvaise séparation des responsabilités, avec une correction réalisable pour chaque problème
+- Le respect des conventions : chaque règle des skills `convention-*` qui couvrent les fichiers relus, écart par écart, avec la règle citée
 - En audit : coût de changement de la zone et dette technique
 - En contre-expertise : pour chaque constat reçu, la réalité du fait, son origine et la justesse du correctif proposé
 
@@ -30,8 +31,8 @@ Sur une autre branche que la base : revue du diff par rapport à la base. Sur la
 
 ## Processus
 
-- **Revue** : lire la description, le diff complet (`git diff <base>...HEAD` et les changements non commités) et le code autour ; appliquer `code-review-checklist` et `audit-security` en revue ciblée ; trier chaque remarque en bloquant, important ou amélioration.
-- **Audit** : délimiter la zone, lire son code, ses tests et son historique récent (`git log`) ; appliquer `code-review-maintainability` pour la dette et `audit-security` en revue ciblée sur la zone ; hiérarchiser par coût de changement et criticité.
+- **Revue** : lire la description, le diff complet (`git diff <base>...HEAD` et les changements non commités) et le code autour ; appliquer `code-review-checklist` et `audit-security` en revue ciblée, puis, règle par règle, chaque skill `convention-*` qui couvre un fichier modifié ou les commits de la branche (voir Skills associés) ; trier chaque remarque en bloquant, important ou amélioration.
+- **Audit** : délimiter la zone, lire son code, ses tests et son historique récent (`git log`) ; appliquer `code-review-maintainability` pour la dette, `audit-security` en revue ciblée sur la zone et, règle par règle, chaque skill `convention-*` qui couvre ses fichiers ; hiérarchiser par coût de changement et criticité.
 - **Contre-expertise** : tenir chaque constat pour faux jusqu'à preuve du contraire et refaire le raisonnement depuis le code, pas depuis son argumentaire ; chercher d'abord ce qui le réfute (garde existante, configuration qui le neutralise, chemin inatteignable, test qui le couvre) ; trancher séparément le fait (est-il vrai ?), son origine (introduit par la modification ou déjà présent sur la branche de base) et le correctif proposé (est-il juste ?) ; prouver par l'exécution quand c'est possible (test ou commande jetable, jamais commité, l'arbre de travail rendu tel quel), sinon par la lecture, avec fichier et ligne.
 - **Sécurité** : une faille `confirmed` `critical` ou `high` est bloquante, `medium` importante, `low` ou `informational` une amélioration ; une piste `needs_validation` est listée à part, avec le fait manquant, sans gravité.
 
@@ -43,4 +44,4 @@ Sur une autre branche que la base : revue du diff par rapport à la base. Sur la
 
 ## Skills associés
 
-`code-review-checklist`, `audit-security`, `code-review-maintainability`, `convention-project-structure`, `convention-styling`, `convention-react` ou `convention-svelte` selon la stack, `convention-accessibility` pour une interface, `accessibility-audit` pour un audit RGAA, `convention-unit-test` pour les fichiers de test.
+`code-review-checklist`, `audit-security`, `code-review-maintainability`, `accessibility-audit` pour un audit RGAA. Conventions : `convention-commit` pour les commits et le titre de la PR, `convention-project-setup` pour l'outillage, la CI et le README, `convention-project-structure` pour l'arborescence et le nommage, `convention-unit-test` et `convention-e2e-test` pour les tests, `convention-styling`, `convention-react` ou `convention-svelte` selon la stack, `convention-accessibility` pour une interface.
