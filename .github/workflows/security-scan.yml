@@ -78,7 +78,7 @@ jobs:
       # Public repository: findings go to the Security tab, not to a workflow file.
       # Dependabot and fork pull requests get a read-only token, so skip them.
       - name: Upload OSV-Scanner SARIF to the Security tab
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         if: ${{ !cancelled() && hashFiles('osv-scanner.sarif') != '' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork != true }}
         with:
           sarif_file: osv-scanner.sarif
@@ -113,7 +113,7 @@ jobs:
       # Public repository: findings go to the Security tab, not to a workflow file.
       # Dependabot and fork pull requests get a read-only token, so skip them.
       - name: Upload Semgrep SARIF to the Security tab
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         if: ${{ !cancelled() && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork != true }}
         with:
           sarif_file: semgrep.sarif
