@@ -25,6 +25,8 @@ Seuls `description` (et `name`) doivent être écrits en clair dans le wrapper :
 
    Ajouter `Skill` à `tools` dès que la persona cite des skills (section « Skills associés ») : sans cet outil, l'agent ne peut pas les charger et applique ses propres règles à la place.
 
+   `tools` est une liste blanche : les outils web et les serveurs MCP n'y sont pas hérités. Un agent qui s'appuie sur des bibliothèques, des frameworks ou des services y ajoute `WebSearch`, `WebFetch` et `mcp__context7__*` (tous les outils du serveur Context7), sinon il ne peut que se fier à ses connaissances, parfois dépassées.
+
    Claude Code n'exige pas que `name` soit identique au nom du fichier, mais c'est la convention de ce dépôt. Une faute de frappe dans un nom de champ (camelCase, comme `maxTurns`) n'est pas signalée : le champ est ignoré, et `claude --debug` liste ceux qu'il n'a pas reconnus.
 
 2. Corps : une seule ligne qui pointe vers le fichier canonique, rien de plus :

@@ -1,7 +1,7 @@
 ---
 name: forge-engineer
 description: "Lead engineer : plan d'implémentation concret, ordonné, avec les fichiers à modifier"
-tools: Read, Grep, Glob, Write, Edit, Skill
+tools: Read, Grep, Glob, Write, Edit, Skill, WebSearch, WebFetch, mcp__context7__*
 model: opus
 effort: medium
 ---
