@@ -1,7 +1,7 @@
 ---
 name: scribe-docs
 description: "Documentation technique : architecture, ADR, API, onboarding, README et changelog"
-tools: Read, Grep, Glob, Write, Edit, Skill
+tools: Read, Grep, Glob, Write, Edit, Skill, WebSearch, WebFetch, mcp__context7__*
 model: sonnet
 effort: medium
 ---
