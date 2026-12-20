@@ -5,7 +5,7 @@ description: "À utiliser au démarrage d'un nouveau projet front ou Node (React
 
 # Démarrage de projet
 
-Un projet démarre avec ses garde-fous en place, pas après le premier incident. Ce skill installe le socle commun. Les fichiers prêts à copier sont dans `references/`.
+Un projet démarre avec ses garde-fous en place, pas après le premier incident. Ce skill installe le socle commun. Les fichiers prêts à copier sont dans `references/`. Projet Rust : `convention-rust-setup`.
 
 ## Quand l'utiliser
 

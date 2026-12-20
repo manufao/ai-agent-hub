@@ -45,4 +45,4 @@ Sur une autre branche que la base : revue du diff par rapport à la base. Sur la
 
 ## Skills associés
 
-`code-review-checklist`, `audit-security`, `code-review-maintainability`, `accessibility-audit` pour un audit RGAA. Conventions : `convention-commit` pour les commits et le titre de la PR, `convention-project-setup` pour l'outillage, la CI et le README, `convention-project-structure` pour l'arborescence et le nommage, `convention-unit-test` et `convention-e2e-test` pour les tests, `convention-styling`, `convention-react` ou `convention-svelte` selon la stack, `convention-accessibility` pour une interface.
+`code-review-checklist`, `audit-security`, `code-review-maintainability`, `accessibility-audit` pour un audit RGAA. Conventions : `convention-commit` pour les commits et le titre de la PR, `convention-project-setup` ou `convention-rust-setup` pour l'outillage, la CI et le README, `convention-project-structure` pour l'arborescence et le nommage, `convention-unit-test` et `convention-e2e-test` pour les tests, `convention-styling`, `convention-react`, `convention-svelte` ou `convention-rust` selon la stack, `convention-accessibility` pour une interface.
