@@ -1,0 +1,6 @@
+# Project commands. The CI and the pre-push hook call them by these names.
+[alias]
+lint = "clippy --workspace --all-targets --all-features --locked -- -D warnings"
+lint-deps = "deny --locked check"
+cov = "llvm-cov --workspace --all-features --locked --fail-under-lines 100 --fail-under-functions 100 --fail-under-regions 100 --ignore-filename-regex (^|/)main\\.rs$"
+docs = "doc --workspace --no-deps --locked"

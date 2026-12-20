@@ -1,0 +1,14 @@
+#!/bin/sh
+[ -n "$CI" ] && exit 0
+
+echo "Running Gitleaks secret scan..."
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks not installed: commit blocked (brew install gitleaks)."
+  exit 1
+fi
+gitleaks git --staged --redact --verbose || { echo "Secrets detected in staged changes: commit blocked."; exit 1; }
+
+if git diff --cached --name-only --diff-filter=ACM | grep -qE '\.rs$'; then
+  echo "Checking formatting..."
+  cargo fmt --all --check || { echo "Formatting differs: run cargo fmt --all. Commit blocked."; exit 1; }
+fi

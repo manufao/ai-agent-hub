@@ -1,0 +1,38 @@
+# Workspace manifest. Replace <project> and the crate list with the project's own.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "<version of rust-toolchain.toml>"
+publish = false
+
+# Shared versions: each crate declares `<crate>.workspace = true`, only once it uses it.
+[workspace.dependencies]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# No silent panic in production code: errors are typed and propagated.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+# Output goes through tracing, or through the binary's explicit writer.
+print_stdout = "deny"
+print_stderr = "deny"
+# Optional, for a project that handles amounts: forbid floats.
+# float_arithmetic = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
