@@ -1,0 +1,37 @@
+# Tests unitaires en Rust
+
+Les règles de `SKILL.md` valent en Rust (un test par chemin, `// Given`, `// When`, `// Then`, isolation, cartographie des chemins, interdits) ; seule leur écriture change.
+
+## Emplacement et structure
+
+- Tests unitaires dans un module `#[cfg(test)] mod tests` en bas du fichier testé, qui importe l'unité par `use super::…`. Au-delà d'un écran de tests, le module passe dans un fichier voisin (`ranking/tests.rs`, déclaré par `#[cfg(test)] mod tests;`).
+- Tests d'intégration, qui n'utilisent que l'API publique de la crate, dans `crates/<crate>/tests/`.
+- Les deux niveaux de `describe` deviennent des modules : `mod tests` pour l'unité, un sous-module par fonction testée (`mod next { … }`). Jamais de troisième niveau.
+
+## Nom des tests
+
+- En anglais, en `snake_case`, au format `should_<action>_when_<condition>` : `fn should_return_an_error_when_the_token_is_expired()`.
+
+## Corps et assertions
+
+- `assert_eq!` et `assert_ne!` plutôt que `assert!(a == b)`, pour que l'échec affiche les deux valeurs. `assert!(matches!(result, Err(MyError::Expired { .. })))` pour une variante d'erreur.
+- `unwrap` et `expect` sont permis dans un test (`clippy.toml` : `allow-unwrap-in-tests`), un `expect("…")` dit ce qui était attendu.
+- Un test renvoie `()`, pas `Result<(), E>` : un `?` masquerait la ligne qui échoue.
+- Pas de `#[should_panic]` : le code testé ne panique pas, il renvoie une erreur, et c'est elle qu'on vérifie.
+
+## Doubles de test
+
+- Une dépendance injectée par un trait se remplace par une fausse implémentation écrite dans le module de tests (`struct ClockMock { now: … }`), qui enregistre ses appels si le test doit les vérifier (`RefCell<Vec<…>>`, `Mutex` en async). Nommage `<nom>Mock`, comme en TypeScript.
+- Réutiliser les doubles partagés du projet (module `test_support` derrière `#[cfg(test)]`, ou crate de dev) plutôt que d'en réécrire un.
+- HTTP : un serveur simulé (`wiremock`), jamais l'API réelle ; chaque test démarre son propre serveur.
+- Temps : `#[tokio::test(start_paused = true)]` et `tokio::time::advance`, jamais d'attente réelle. Aléa : générateur initialisé par une graine fixe, injecté.
+
+## Couverture
+
+- `cargo-llvm-cov` (alias `cargo cov`, voir `convention-rust-setup`) : 100 % des lignes, fonctions et régions. La couverture des branches demande la toolchain nightly : sur stable, trois métriques sur quatre.
+- `main.rs` est exclu : il ne fait que câbler, sa logique vit dans `lib.rs`.
+- Cartographier aussi, en plus des chemins de `SKILL.md` : chaque bras d'un `match`, chaque `?` qui propage une erreur, chaque `Option` à `None`.
+
+## Vérification
+
+`cargo fmt --all`, `cargo clippy --all-targets -- -D warnings`, `cargo test <module>::tests` pour le fichier seul, puis `cargo cov` pour toute la suite.
