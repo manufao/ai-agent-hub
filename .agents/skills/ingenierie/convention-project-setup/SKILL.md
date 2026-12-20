@@ -1,6 +1,6 @@
 ---
 name: convention-project-setup
-description: "À utiliser au démarrage d'un nouveau projet front ou Node (React, Svelte, NestJS…), ou pour remettre un projet existant aux standards : dépôt Git, pnpm, structure, ESLint, Prettier, hooks Git, CI GitHub (qualité et sécurité), README."
+description: "À utiliser au démarrage d'un nouveau projet front ou Node (React, Svelte, NestJS…), ou pour remettre un projet existant aux standards : dépôt Git, pnpm, structure, ESLint, Prettier, hooks Git, CI GitHub (qualité et sécurité), README, AGENTS.md."
 ---
 
 # Démarrage de projet
@@ -42,7 +42,8 @@ Un projet démarre avec ses garde-fous en place, pas après le premier incident.
     6. **Documentation soignée** : ce que fait le projet, prérequis, démarrage, tableau des commandes, tests, déploiement, qualité et sécurité, licence. Ni arborescence ni règles d'architecture : elles évoluent et le README ne serait pas tenu à jour. Chaque affirmation vérifiée dans le code (`technical-documentation`).
 
     Le README d'un sous-projet (paquet, bibliothèque, outil) est court et fonctionnel : ce qu'il apporte au projet, en quelques lignes ou une liste. Ni détail technique (API, types, commandes, architecture), ni bannière, logo, titre animé, badges ou Skill Icons. Chaque affirmation reste vérifiée dans le code.
-12. **Vérifier** en local : `pnpm format:check`, `pnpm lint`, `pnpm lint:deps`, `pnpm test:types`, `pnpm test:ci` (sauf si l'étape 9 l'a retiré faute de tests), `pnpm build`, `pnpm audit`, puis tester qu'un message de commit invalide et un secret indexé sont bien bloqués. Relire le README racine contre les six parties de l'étape 11, et celui de chaque sous-projet contre sa forme courte. Puis pousser une branche et vérifier que les deux workflows passent sur la pull request (ZAP y apparaît ignoré : il se vérifie sur la branche par défaut après la fusion). À la publication, proposer à l'utilisateur la description et les topics de l'encart « About » du dépôt.
+12. **Instructions des agents.** Un `AGENTS.md` à la racine, en français, plutôt qu'un `CLAUDE.md` : Claude Code (2.1.277 et plus), Codex, Cursor, opencode et Antigravity le lisent tous. Jamais de `CLAUDE.md`, `.claude/CLAUDE.md` ni `CLAUDE.local.md` à côté : leur seule présence fait ignorer `AGENTS.md` par Claude Code. Un projet existant renomme son `CLAUDE.md` en `AGENTS.md`. Contenu court : ce que fait le projet, sources de vérité, commandes (celles de l'étape 7), règles non négociables, langues, Git et pull requests, organisation du travail. Rien de propre à un seul outil, aucun secret ; les réglages locaux d'un outil (`.claude/`) restent hors du dépôt, par le `.gitignore`.
+13. **Vérifier** en local : `pnpm format:check`, `pnpm lint`, `pnpm lint:deps`, `pnpm test:types`, `pnpm test:ci` (sauf si l'étape 9 l'a retiré faute de tests), `pnpm build`, `pnpm audit`, puis tester qu'un message de commit invalide et un secret indexé sont bien bloqués. Relire le README racine contre les six parties de l'étape 11, et celui de chaque sous-projet contre sa forme courte. Vérifier qu'aucun `CLAUDE.md` ne côtoie `AGENTS.md`. Puis pousser une branche et vérifier que les deux workflows passent sur la pull request (ZAP y apparaît ignoré : il se vérifie sur la branche par défaut après la fusion). À la publication, proposer à l'utilisateur la description et les topics de l'encart « About » du dépôt.
 
 ## Pièges connus
 
@@ -67,6 +68,7 @@ Un projet démarre avec ses garde-fous en place, pas après le premier incident.
 ### Vérifications
 - format:check / lint / test:types / build / audit : [résultat de chaque commande]
 - README : [racine : bannière / logo / titre / badges / Skill Icons / documentation, présent ou manquant ; chaque sous-projet : court et fonctionnel, oui ou non]
+- AGENTS.md : [racine : présent ou manquant ; en français et sans CLAUDE.md à côté, oui ou non]
 - CI : [lien de la pull request, état des deux workflows]
 
 ### Écarts

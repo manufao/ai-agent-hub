@@ -62,7 +62,7 @@ export * from './services'
 
 ## Instructions
 
-1. Lire l'arborescence et les instructions du projet (`CLAUDE.md`, `AGENTS.md`). Une convention déjà établie l'emporte : la signaler sans l'imposer.
+1. Lire l'arborescence et les instructions du projet (`AGENTS.md`, ou `CLAUDE.md` dans un projet qui n'a pas encore migré). Une convention déjà établie l'emporte : la signaler sans l'imposer.
 2. Chercher le code existant qui fait déjà ce qui est ajouté, et le signaler comme à réutiliser.
 3. Repérer les fichiers à plusieurs responsabilités et ceux qui dépassent nettement le repère de taille.
 4. Repérer ce qui est mal rangé et les dépendances dans le mauvais sens.
