@@ -1,6 +1,6 @@
 ---
 name: convention-rust-setup
-description: "À utiliser au démarrage d'un nouveau projet Rust, ou pour remettre un projet Rust existant aux standards : dépôt Git, workspace Cargo, toolchain épinglée, rustfmt, clippy, cargo-deny, couverture, hooks Git, CI GitHub (qualité et sécurité), README."
+description: "À utiliser au démarrage d'un nouveau projet Rust, ou pour remettre un projet Rust existant aux standards : dépôt Git, workspace Cargo, toolchain épinglée, rustfmt, clippy, cargo-deny, couverture, hooks Git, CI GitHub (qualité et sécurité), README, AGENTS.md."
 ---
 
 # Démarrage de projet Rust
@@ -27,7 +27,8 @@ Le pendant Rust de `convention-project-setup` : mêmes garde-fous, outils de l'�
 9. **CI GitHub.** Copier `references/github/ci.yml`, `references/github/security-scan.yml` et `references/github/dependabot.yml`. Le scan de sécurité est en variante dépôt privé (rapport Semgrep en artefact de 3 jours) ; pour un dépôt public, reprendre l'envoi SARIF de `convention-project-setup`. À la copie, épingler chaque `uses:` sur le SHA de son tag, comme à l'étape 9 de `convention-project-setup`. Pas de scan DAST tant que le projet n'expose pas de service HTTP. Activer les alertes Dependabot du dépôt (même étape).
 10. **Branche par défaut et fusion.** Étape 10 de `convention-project-setup`, avec ces jobs requis : `Lint, tests and build`, `Secret Scanning (Gitleaks)`, `Dependency Scanning (cargo deny advisories)`.
 11. **README.** Étape 11 de `convention-project-setup`. Badges : version de Rust et édition, clippy, rustfmt, cargo-deny, au lieu des outils Node ; identifiant Skill Icons `rust`.
-12. **Vérifier** en local : `cargo fmt --all --check`, `cargo lint`, `cargo lint-deps`, `cargo cov`, `RUSTDOCFLAGS="-D warnings" cargo docs`, `cargo build --workspace --release --locked`, puis tester qu'un message de commit invalide et un secret indexé sont bloqués. Pousser une branche et vérifier les deux workflows sur la pull request.
+12. **Instructions des agents.** Étape « Instructions des agents » de `convention-project-setup` : un `AGENTS.md` en français, jamais de `CLAUDE.md` à côté.
+13. **Vérifier** en local : `cargo fmt --all --check`, `cargo lint`, `cargo lint-deps`, `cargo cov`, `RUSTDOCFLAGS="-D warnings" cargo docs`, `cargo build --workspace --release --locked`, puis tester qu'un message de commit invalide et un secret indexé sont bloqués. Pousser une branche et vérifier les deux workflows sur la pull request.
 
 ## Pièges connus
 
@@ -36,4 +37,4 @@ Le pendant Rust de `convention-project-setup` : mêmes garde-fous, outils de l'�
 
 ## Format de sortie
 
-Celui de `convention-project-setup` (Mis en place, Vérifications, Écarts), avec les commandes de l'étape 12.
+Celui de `convention-project-setup` (Mis en place, Vérifications, Écarts), avec les commandes de l'étape 13.
