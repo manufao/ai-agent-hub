@@ -31,12 +31,8 @@ Le pendant Rust de `convention-project-setup` : mêmes garde-fous, outils de l'�
 
 ## Pièges connus
 
-- Cargo signale une dépendance déclarée mais inutilisée, dans une crate comme dans `[workspace.dependencies]` : n'en déclarer aucune par avance, même pour figer le sens des couches ; c'est le rôle de `bans`. Après en avoir retiré une, `cargo update -w` remet le lockfile d'accord, sinon `--locked` échoue.
-- cargo-deny avertit (`unmatched wrapper`) tant que la crate interdite n'est pas encore dans le graphe : attendu, sans effet sur le résultat.
-- cargo-llvm-cov applique des seuils globaux, pas fichier par fichier, et ne mesure les branches qu'avec la toolchain nightly : sur stable, trois métriques sur quatre.
-- `gitleaks-action` échoue au tout premier push du dépôt (il scanne `<premier commit>^..HEAD`, et la racine n'a pas de parent) : relancer le workflow à la main (`gh workflow run security-scan.yml`), qui scanne tout l'historique. Les pushes suivants ne sont pas touchés.
-- Gitleaks 8.19 et plus : `gitleaks git --staged` remplace `gitleaks protect --staged`, déprécié.
-- `rustup` installe en CI la toolchain de `rust-toolchain.toml` à la première commande : pas d'action dédiée, et la version de la CI suit celle du dépôt.
+- Les alias et la CI passent `--locked` : après toute modification d'un `Cargo.toml` (dépendance ajoutée ou retirée), lancer `cargo update -w` ou un `cargo build` avant, sinon ils échouent avec `cannot update the lock file … because --locked was passed`.
+- `gitleaks-action` échoue au tout premier push d'un dépôt (il scanne `<premier commit>^..HEAD`, et la racine n'a pas de parent) : relancer le workflow à la main (`gh workflow run security-scan.yml`), qui scanne tout l'historique. Les pushes suivants ne sont pas touchés.
 
 ## Format de sortie
 
