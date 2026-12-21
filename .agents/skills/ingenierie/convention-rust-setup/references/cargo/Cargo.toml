@@ -7,6 +7,8 @@ members = ["crates/*"]
 version = "0.1.0"
 edition = "2024"
 rust-version = "<version of rust-toolchain.toml>"
+# Each crate inherits it (`publish.workspace = true`): cargo-deny only treats
+# unpublished crates as private (path dependencies and own license not checked).
 publish = false
 
 # Shared versions: each crate declares `<crate>.workspace = true`, only once it uses it.

@@ -2,7 +2,9 @@
 [ -n "$CI" ] && exit 0
 
 # Conventional Commits: <type>(<scope>)!: <subject>, subject <= 72 characters.
-header=$(head -n 1 "$1")
+# Git runs this hook before stripping comments and blank lines: take the first
+# line that is neither, without a trailing CR.
+header=$(grep -v '^#' "$1" | sed '/^[[:space:]]*$/d' | head -n 1 | tr -d '\r')
 case "$header" in
   "fixup! "* | "squash! "* | "amend! "* | "Merge "* | "Revert "*) exit 0 ;;
 esac
