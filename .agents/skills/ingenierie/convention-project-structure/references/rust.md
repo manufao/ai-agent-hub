@@ -6,8 +6,9 @@ Les règles de `SKILL.md` valent telles quelles ; voici leur application à Carg
 
 - Un projet qui a plus d'une couche (cœur métier, adaptateurs, interfaces) est un workspace, ses crates sous `crates/`, nommées `<projet>-<rôle>` en kebab-case (`<projet>-core`, `<projet>-cli`).
 - Une crate de plus seulement pour une frontière à faire respecter par l'outillage (le cœur ne doit pas tirer le framework HTTP ou CLI) ou pour des dépendances propres à isoler. Une simple responsabilité reste un module.
-- Sens unique, de l'interface vers le cœur : le compilateur interdit les cycles entre crates, `deny.toml` (section `bans`, voir `convention-rust-setup`) interdit qu'une crate tire le framework d'une autre couche.
+- Sens unique, de l'interface vers le cœur : le compilateur interdit les cycles entre crates, `deny.toml` (section `bans`, voir `convention-rust-setup`) n'autorise un framework qu'en dépendance directe de la crate qui le porte.
 - Un binaire garde un `main.rs` minimal qui câble et appelle la bibliothèque de sa crate (`lib.rs`), seule testée.
+- Chaque racine de crate (`lib.rs`, `main.rs`, fichiers de `tests/`, exemples) commence par un commentaire `//!` : `missing_docs` le demande, et `cargo lint` échoue sinon.
 
 ## Où ranger quoi
 

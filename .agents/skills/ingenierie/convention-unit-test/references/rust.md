@@ -15,7 +15,7 @@ Les règles de `SKILL.md` valent en Rust (un test par chemin, `// Given`, `// Wh
 ## Corps et assertions
 
 - `assert_eq!` et `assert_ne!` plutôt que `assert!(a == b)`, pour que l'échec affiche les deux valeurs. `assert!(matches!(result, Err(MyError::Expired { .. })))` pour une variante d'erreur.
-- `unwrap` et `expect` sont permis dans un test (`clippy.toml` : `allow-unwrap-in-tests`), un `expect("…")` dit ce qui était attendu.
+- `unwrap` et `expect` sont permis dans un test (`clippy.toml` : `allow-unwrap-in-tests`), un `expect("…")` dit ce qui était attendu. Cette permission ne vaut que dans les fonctions `#[test]` et le code sous `#[cfg(test)]` : une fonction d'aide d'un test d'intégration (`tests/`) va dans un module `#[cfg(test)]` (`#[cfg(test)] mod common;`).
 - Un test renvoie `()`, pas `Result<(), E>` : un `?` masquerait la ligne qui échoue.
 - Pas de `#[should_panic]` : le code testé ne panique pas, il renvoie une erreur, et c'est elle qu'on vérifie.
 
@@ -23,9 +23,9 @@ Les règles de `SKILL.md` valent en Rust (un test par chemin, `// Given`, `// Wh
 
 - Une dépendance injectée par un trait se remplace par une fausse implémentation écrite dans le module de tests (`struct ClockMock { now: … }`), qui enregistre ses appels si le test doit les vérifier (`RefCell<Vec<…>>`, `Mutex` en async). Nommage `<nom>Mock`, comme en TypeScript.
 - Un double implémente toutes les méthodes du trait, et `cargo-llvm-cov` mesure aussi le code de test : une méthode qu'aucun test n'appelle laisse une fonction non couverte, sans moyen de l'exclure sur stable (`#[coverage(off)]` est réservé à nightly), et `todo!()` ou `unimplemented!()` restent refusés par les lints. Placer le module de tests qui porte des doubles dans un fichier voisin `tests.rs` (exclu par défaut de la couverture, comme `tests/` et `*_tests.rs`), ou appeler chaque méthode du double dans un test.
-- Réutiliser les doubles partagés du projet (module `test_support` derrière `#[cfg(test)]`, ou crate de dev) plutôt que d'en réécrire un. L'alias `cov` exclut `test_support` de la couverture, pour la même raison.
+- Réutiliser les doubles partagés du projet plutôt que d'en réécrire un : module `test_support` derrière `#[cfg(test)]` dans une crate, crate de dev `<projet>-test-support` entre plusieurs crates. L'alias `cov` exclut les deux de la couverture, pour la même raison. La crate de dev n'est pas compilée sous `cfg(test)` : ses `unwrap` portent un `#[expect(clippy::unwrap_used, reason = "…")]`.
 - HTTP : un serveur simulé (`wiremock`), jamais l'API réelle ; chaque test démarre son propre serveur.
-- Temps : `#[tokio::test(start_paused = true)]` et `tokio::time::advance`, jamais d'attente réelle. Aléa : générateur initialisé par une graine fixe, injecté.
+- Temps : `#[tokio::test(start_paused = true)]` (fonctionnalité `test-util` de tokio dans les `dev-dependencies`) et `tokio::time::advance`, jamais d'attente réelle. Pas de `start_paused` dans un test qui fait de vraies entrées-sorties (wiremock, fichier, socket) : l'horloge en pause saute au prochain délai pendant l'attente et un `timeout` expire à tort. Le délai d'un adaptateur se teste avec un double du client. Aléa : générateur initialisé par une graine fixe, injecté.
 
 ## Couverture
 
@@ -35,4 +35,4 @@ Les règles de `SKILL.md` valent en Rust (un test par chemin, `// Given`, `// Wh
 
 ## Vérification
 
-`cargo fmt --all`, `cargo clippy --all-targets -- -D warnings`, `cargo test <module>::tests` pour le fichier seul, puis `cargo cov` pour toute la suite.
+`cargo fmt --all`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test <module>::tests` pour le fichier seul, puis `cargo cov` et `cargo doctest` pour toute la suite.
