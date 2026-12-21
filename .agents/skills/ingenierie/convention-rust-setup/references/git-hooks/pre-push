@@ -1,0 +1,34 @@
+#!/bin/sh
+[ -n "$CI" ] && exit 0
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main | refs/heads/master)
+      echo "Direct push to ${remote_ref#refs/heads/} is not allowed: push a branch and open a pull request."
+      exit 1
+      ;;
+  esac
+done
+
+echo "Checking formatting..."
+cargo fmt --all --check || { echo "Format check failed: push blocked."; exit 1; }
+
+echo "Running clippy..."
+cargo lint || { echo "Lint failed: push blocked."; exit 1; }
+
+echo "Checking dependencies (advisories, licenses, sources, layering)..."
+cargo lint-deps || { echo "Dependency rules failed: push blocked."; exit 1; }
+
+# Remove the two test commands while no library has code yet: cargo cov fails
+# without coverage data.
+echo "Running tests with coverage..."
+cargo cov || { echo "Tests or coverage failed: push blocked."; exit 1; }
+
+echo "Running documentation examples..."
+cargo doctest || { echo "Doctests failed: push blocked."; exit 1; }
+
+echo "Building documentation..."
+RUSTDOCFLAGS="-D warnings" cargo docs || { echo "Documentation failed: push blocked."; exit 1; }
+
+echo "Building release..."
+cargo build --workspace --release --locked || { echo "Build failed: push blocked."; exit 1; }

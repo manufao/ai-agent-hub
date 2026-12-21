@@ -37,4 +37,4 @@ Un plan de pas ordonnés : pour chacun, les fichiers touchés, le filet de tests
 - `plan-refactoring`
 - `convention-project-structure`
 - `convention-styling`
-- `convention-react` ou `convention-svelte`, selon la stack du projet
+- `convention-react`, `convention-svelte` ou `convention-rust`, selon la stack du projet

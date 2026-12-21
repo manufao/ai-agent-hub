@@ -1,6 +1,6 @@
 ---
 name: convention-unit-test
-description: "À utiliser pour écrire ou relire des tests unitaires et de composants (Vitest, Testing Library, React ou Svelte) : structure Given/When/Then, sélecteurs, mocks, i18n, couverture et workflow de vérification."
+description: "À utiliser pour écrire ou relire des tests unitaires et de composants (Vitest, Testing Library, React, Svelte, ou Rust avec cargo test) : structure Given/When/Then, sélecteurs, mocks, i18n, couverture et workflow de vérification."
 ---
 
 # Conventions de tests unitaires
@@ -74,6 +74,7 @@ it('should show the next figurine when next is clicked', async () => {
 
 - Svelte 5 : `render` de `@testing-library/svelte`. Si les types ne correspondent pas, `Component as any` est accepté, avec `eslint-disable-next-line` et la raison au-dessus.
 - React : `render` de `@testing-library/react`, `renderHook` pour un hook seul, `vi.useFakeTimers()` pour les délais et animations.
+- Rust : modules de tests, nommage, doubles, temps simulé et couverture dans `references/rust.md`.
 
 ## Instructions
 
