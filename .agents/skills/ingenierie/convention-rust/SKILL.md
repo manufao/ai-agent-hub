@@ -18,7 +18,7 @@ Ce qui est propre à l'écriture de Rust. Crates, modules et nommage des fichier
 ### Types
 
 - Un concept du domaine a son type : newtype (`struct ModelId(String)`) plutôt qu'une `String` ou un entier nu, `enum` plutôt que des booléens ou des `Option` combinés, pour rendre les états impossibles irreprésentables.
-- Valider à l'entrée, une fois : `TryFrom`, constructeur qui renvoie un `Result` ou désérialisation serde stricte (`deny_unknown_fields`). Au-delà, le type garantit la validité.
+- Valider à l'entrée, une fois : `TryFrom` ou constructeur qui renvoie un `Result`. Un type à invariant qui se désérialise passe par cette validation (`#[serde(try_from = "String")]` ou un `Deserialize` écrit à la main), jamais par un `#[derive(Deserialize)]` qui construirait la valeur sans la vérifier. `deny_unknown_fields` sur une structure refuse les clés inconnues : une rigueur de plus, pas une validation. Au-delà, le type garantit la validité.
 - Pas de conversion `as` qui tronque ou change de signe : `TryFrom` et son erreur.
 - Une valeur secrète (clé, jeton) a un type dont le `Debug` la masque, et n'est jamais sérialisée ni journalisée.
 
@@ -57,7 +57,7 @@ Ce qui est propre à l'écriture de Rust. Crates, modules et nommage des fichier
 1. Lire le module et ses appelants avant de le modifier.
 2. Passer les règles ci-dessus et noter chaque écart avec le fichier et la ligne.
 3. Appliquer aussi `convention-project-structure` pour l'emplacement des fichiers.
-4. Vérifier avec `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` et `cargo test` (ou les alias du projet).
+4. Vérifier avec `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features -- -D warnings` et `cargo test --workspace --all-features` (ou les alias du projet).
 
 ## Format de sortie
 
