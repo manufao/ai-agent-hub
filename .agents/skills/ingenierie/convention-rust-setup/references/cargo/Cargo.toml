@@ -29,6 +29,11 @@ panic = "deny"
 todo = "deny"
 unimplemented = "deny"
 dbg_macro = "deny"
+# Exceptions go through #[expect(…, reason = "…")], never a silent #[allow].
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+# Threshold in clippy.toml.
+cognitive_complexity = "warn"
 # Output goes through tracing, or through the binary's explicit writer.
 print_stdout = "deny"
 print_stderr = "deny"

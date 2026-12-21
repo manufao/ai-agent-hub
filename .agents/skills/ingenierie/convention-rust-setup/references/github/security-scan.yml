@@ -34,6 +34,8 @@ jobs:
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Required for a repository owned by an organization (free key from gitleaks.io).
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
           # The action masks secrets but uploads its own report kept 90 days: keep it off.
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
 
@@ -68,7 +70,8 @@ jobs:
           semgrep scan --error --sarif --output=semgrep.sarif --config="p/security-audit" --config="p/secrets" --config="p/rust"
 
       # Private repository: the Security tab needs GitHub Code Security, so the
-      # findings are kept as a short-lived artifact instead.
+      # findings are kept as a short-lived artifact instead. Public repository:
+      # give the job `security-events: write` and upload the SARIF instead.
       - name: Upload Semgrep SARIF Artifact
         uses: actions/upload-artifact@v7
         if: always()

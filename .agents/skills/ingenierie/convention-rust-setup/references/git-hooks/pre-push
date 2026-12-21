@@ -19,8 +19,13 @@ cargo lint || { echo "Lint failed: push blocked."; exit 1; }
 echo "Checking dependencies (advisories, licenses, sources, layering)..."
 cargo lint-deps || { echo "Dependency rules failed: push blocked."; exit 1; }
 
+# Remove the two test commands while no library has code yet: cargo cov fails
+# without coverage data.
 echo "Running tests with coverage..."
 cargo cov || { echo "Tests or coverage failed: push blocked."; exit 1; }
+
+echo "Running documentation examples..."
+cargo doctest || { echo "Doctests failed: push blocked."; exit 1; }
 
 echo "Building documentation..."
 RUSTDOCFLAGS="-D warnings" cargo docs || { echo "Documentation failed: push blocked."; exit 1; }

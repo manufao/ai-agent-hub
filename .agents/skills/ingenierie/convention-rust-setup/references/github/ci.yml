@@ -45,8 +45,13 @@ jobs:
       - name: Dependency rules
         run: cargo deny --locked check bans licenses sources
 
+      # Remove Test and Doctests while no library has code yet (and say so):
+      # cargo cov fails without coverage data.
       - name: Test
         run: cargo cov
+
+      - name: Doctests
+        run: cargo doctest
 
       - name: Documentation
         run: cargo docs
