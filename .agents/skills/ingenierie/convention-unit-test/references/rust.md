@@ -22,7 +22,8 @@ Les règles de `SKILL.md` valent en Rust (un test par chemin, `// Given`, `// Wh
 ## Doubles de test
 
 - Une dépendance injectée par un trait se remplace par une fausse implémentation écrite dans le module de tests (`struct ClockMock { now: … }`), qui enregistre ses appels si le test doit les vérifier (`RefCell<Vec<…>>`, `Mutex` en async). Nommage `<nom>Mock`, comme en TypeScript.
-- Réutiliser les doubles partagés du projet (module `test_support` derrière `#[cfg(test)]`, ou crate de dev) plutôt que d'en réécrire un.
+- Un double implémente toutes les méthodes du trait, et `cargo-llvm-cov` mesure aussi le code de test : une méthode qu'aucun test n'appelle laisse une fonction non couverte, sans moyen de l'exclure sur stable (`#[coverage(off)]` est réservé à nightly), et `todo!()` ou `unimplemented!()` restent refusés par les lints. Placer le module de tests qui porte des doubles dans un fichier voisin `tests.rs` (exclu par défaut de la couverture, comme `tests/` et `*_tests.rs`), ou appeler chaque méthode du double dans un test.
+- Réutiliser les doubles partagés du projet (module `test_support` derrière `#[cfg(test)]`, ou crate de dev) plutôt que d'en réécrire un. L'alias `cov` exclut `test_support` de la couverture, pour la même raison.
 - HTTP : un serveur simulé (`wiremock`), jamais l'API réelle ; chaque test démarre son propre serveur.
 - Temps : `#[tokio::test(start_paused = true)]` et `tokio::time::advance`, jamais d'attente réelle. Aléa : générateur initialisé par une graine fixe, injecté.
 
