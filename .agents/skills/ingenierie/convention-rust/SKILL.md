@@ -38,6 +38,7 @@ Ce qui est propre à l'écriture de Rust. Crates, modules et nommage des fichier
 
 - Un trait par capacité, nommé d'après elle (`Clock`, `Notifier`), sans préfixe ni suffixe. Une dépendance externe (réseau, horloge, aléa, système de fichiers) passe par un trait injecté, pour qu'un test la remplace.
 - Générique (`impl Trait`, `<T: Trait>`) par défaut ; `Box<dyn Trait>` ou `Arc<dyn Trait>` quand plusieurs implémentations coexistent dans une même collection.
+- Méthode async d'un trait : un `async fn` rend le trait inutilisable derrière `dyn`, et le lint `async_fn_in_trait` signale sur un trait public que le futur n'est pas garanti `Send`. Trait utilisé en générique : déclarer `fn f(&self) -> impl Future<Output = T> + Send`. Trait utilisé en `dyn` : renvoyer `Pin<Box<dyn Future<Output = T> + Send + '_>>`.
 
 ### Async (Tokio)
 
