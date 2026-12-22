@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'fs'
+import { readFileSync } from 'fs'
 import { IncomingMessage, ServerResponse } from 'http'
 import { dirname, extname, join, resolve, sep } from 'path'
 import { fileURLToPath } from 'url'
@@ -36,6 +36,23 @@ const resolvePublicFile = (url: string): string | undefined => {
   return filePath.startsWith(publicDir + sep) ? filePath : undefined
 }
 
+const NOT_A_FILE = new Set(['ENOENT', 'ENOTDIR', 'EISDIR'])
+
+/**
+ * Reads a file, or returns undefined when there is none at this path. Reading
+ * directly, rather than checking first, leaves no gap in which the file can change.
+ */
+const readIfFile = (path: string): Buffer | undefined => {
+  try {
+    return readFileSync(path)
+  } catch (error) {
+    if (NOT_A_FILE.has((error as NodeJS.ErrnoException).code ?? '')) {
+      return undefined
+    }
+    throw error
+  }
+}
+
 /**
  * Controller for static files
  * Handles CSS, JS, and image files from /public directory
@@ -44,14 +61,15 @@ const resolvePublicFile = (url: string): string | undefined => {
  */
 export const staticController = (req: IncomingMessage, res: ServerResponse): void => {
   const filePath = resolvePublicFile(req.url || '/')
+  const content = filePath && readIfFile(filePath)
 
-  if (filePath && statSync(filePath, { throwIfNoEntry: false })?.isFile()) {
+  if (filePath && content) {
     const ext = extname(filePath)
     const contentType = mimeTypes[ext] || 'application/octet-stream'
 
     res.setHeader('Content-Type', contentType)
     res.writeHead(200)
-    res.end(readFileSync(filePath))
+    res.end(content)
   } else {
     sendNotFound(res)
   }
@@ -64,13 +82,13 @@ export const staticController = (req: IncomingMessage, res: ServerResponse): voi
  * @param res - HTTP response object
  */
 export const licenseController = (req: IncomingMessage, res: ServerResponse): void => {
-  const licensePath = join(rootDir, 'LICENSE')
-  if (!existsSync(licensePath)) {
+  const content = readIfFile(join(rootDir, 'LICENSE'))
+  if (!content) {
     sendNotFound(res)
     return
   }
 
   res.setHeader('Content-Type', 'text/plain;charset=utf-8')
   res.writeHead(200)
-  res.end(readFileSync(licensePath, 'utf-8'))
+  res.end(content)
 }
