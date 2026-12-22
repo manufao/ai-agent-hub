@@ -62,7 +62,8 @@ export function renderMarkdown(markdown: string, options: RenderOptions = {}): R
   const seen = new Map<string, number>()
 
   html = html.replace(H2, (_match, inner: string) => {
-    const text = inner.replace(/<[^>]*>/g, '').trim()
+    // Tags, then any stray bracket: the layout inserts this text as HTML.
+    const text = inner.replace(/<[^>]*>|[<>]/g, '').trim()
     const base = slugify(text) || 'section'
     const count = seen.get(base) ?? 0
     seen.set(base, count + 1)
