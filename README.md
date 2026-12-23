@@ -120,7 +120,10 @@ The wrappers point to `.agents/<name>.md`, a path that only exists in this clone
 scripts/sync-agents.sh <claude-code|opencode|codex|antigravity>
 scripts/sync-agents.sh cursor <project-dir>
 scripts/sync-agents.sh --dry-run <tool>
+scripts/sync-agents.sh --prune <tool>
 ```
+
+After a skill or an agent is renamed or removed, `--prune` removes what the sync installed and no longer exists (symlinks pointing to this clone, agents listed in `~/.local/state/ai-agent-hub/<tool>.manifest`). It never touches real folders, other symlinks or hand-written agents. Options go before the tool.
 
 Per-tool guides are in `examples/create-skill-or-agent/references/`.
 

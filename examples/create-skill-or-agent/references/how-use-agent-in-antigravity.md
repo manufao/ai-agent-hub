@@ -44,6 +44,7 @@ Les wrappers locaux contiennent des chemins relatifs (`.agents/<nom>.md`) valabl
 ```bash
 scripts/sync-agents.sh antigravity              # installe les agents dans ~/.gemini/config/agents et lie les skills dans ~/.gemini/config/skills
 scripts/sync-agents.sh --dry-run antigravity    # prévisualiser sans rien modifier
+scripts/sync-agents.sh --prune antigravity      # retire ce qui a été renommé ou supprimé dans ce dépôt
 ```
 
 Le script installe chaque agent dans son dossier utilisateur dédié (`~/.gemini/config/agents/<nom>/agent.md`) avec l'en-tête de son wrapper suivi du contenu de sa persona, sans le front-matter de celle-ci, de sorte que l'agent n'a aucun fichier à lire. Les chemins `.agents/` restants sont remplacés par les chemins absolus vers ce clone, et le script référence les skills par des liens symboliques dans `~/.gemini/config/skills/`. Aucun fichier n'est donc écrit ni committé dans vos autres projets.
