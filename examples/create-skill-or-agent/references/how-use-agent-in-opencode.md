@@ -88,6 +88,7 @@ scripts/sync-agents.sh claude-code         # agents dans ~/.claude/agents, skill
 scripts/sync-agents.sh codex               # agents dans ~/.codex/agents, skills dans ~/.agents/skills
 scripts/sync-agents.sh cursor ~/mon-projet # Cursor n'a pas d'emplacement global : un projet à la fois
 scripts/sync-agents.sh --dry-run opencode  # voir ce qui serait fait, sans rien écrire
+scripts/sync-agents.sh --prune opencode    # retire ce qui a été renommé ou supprimé dans ce dépôt
 ```
 
 Il installe chaque agent avec l'en-tête de son wrapper (description, modèle, permissions…) suivi du contenu de sa persona, sans le front-matter de celle-ci : l'agent démarre avec sa persona, sans fichier à lire. Pour codex, la persona devient la valeur de `developer_instructions`. Les chemins `.agents/` restants sont remplacés par le chemin absolu de ce dépôt, et chaque skill est relié par un lien symbolique. Il ne remplace jamais un dossier de skill existant qui n'est pas un lien, et s'arrête si un wrapper ne référence aucune persona ou si la persona est introuvable. À relancer après chaque modification d'un agent ou d'une persona (`git pull` compris), ou si ce dépôt change d'emplacement.

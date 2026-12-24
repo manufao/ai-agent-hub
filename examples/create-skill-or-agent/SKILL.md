@@ -92,4 +92,4 @@ Ce dépôt suit deux conventions distinctes, volontairement séparées :
 - [ ] Fichiers produits par un skill dans le projet courant : sous `<racine>/.docs/`, la racine étant donnée par `git rev-parse --show-toplevel`
 - [ ] Aucun placeholder (`[...]`) ni commentaire HTML de gabarit laissé dans les fichiers produits, aucune section qui répète une autre
 - [ ] Rien d'inventé : une règle que l'utilisateur n'a pas donnée lui est demandée
-- [ ] `scripts/sync-agents.sh <outil>` relancé pour l'installer hors de ce dépôt ; rappeler qu'un nouveau skill ou agent n'apparaît qu'après redémarrage de la session
+- [ ] `scripts/sync-agents.sh <outil>` relancé pour l'installer hors de ce dépôt, avec `--prune` si un skill ou un agent a été renommé ou supprimé ; rappeler qu'un nouveau skill ou agent n'apparaît qu'après redémarrage de la session

@@ -20,8 +20,14 @@ install_agents() {
       mkdir -p "$target_dir"
       install_agent "$dir/agent.md" "$target_dir/agent.md"
     fi
+    INSTALLED_AGENTS="${INSTALLED_AGENTS:+$INSTALLED_AGENTS$'\n'}$name/agent.md"
     agents=$((agents + 1))
   done
+}
+
+remove_agent() {
+  rm -- "$AGENTS_DST/$1"
+  rmdir -- "$AGENTS_DST/${1%/agent.md}" 2>/dev/null || true
 }
 
 SETTINGS_DST="$HOME/.gemini/antigravity-cli/settings.json"

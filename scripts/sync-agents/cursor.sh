@@ -19,6 +19,10 @@ AGENTS_DST="$PROJECT/.cursor/rules"
 SKILLS_DST="$PROJECT/.agents/skills"
 CHECK_DIR="$PROJECT"
 
+manifest_path() {
+  echo "$STATE_DIR/cursor-$(printf '%s' "$PROJECT" | cksum | cut -d' ' -f1).manifest"
+}
+
 HOOKS_SRC="$ROOT/.cursor/hooks.json"
 HOOKS_DST="$HOME/.cursor/hooks.json"
 
