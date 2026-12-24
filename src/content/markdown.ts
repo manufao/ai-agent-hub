@@ -47,6 +47,20 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+/**
+ * Removes tags and stray angle brackets, since the layout inserts the result as
+ * HTML. Repeated until nothing changes, so that a removal cannot form a new tag.
+ */
+function stripTags(html: string): string {
+  let previous: string
+  let text = html
+  do {
+    previous = text
+    text = text.replace(/<[^>]*>|[<>]/g, '')
+  } while (text !== previous)
+  return text
+}
+
 /** Renders markdown to HTML, giving every `<h2>` an id and returning them for a table of contents. */
 export function renderMarkdown(markdown: string, options: RenderOptions = {}): RenderedMarkdown {
   let html = marked.parse(markdown) as string
@@ -62,7 +76,7 @@ export function renderMarkdown(markdown: string, options: RenderOptions = {}): R
   const seen = new Map<string, number>()
 
   html = html.replace(H2, (_match, inner: string) => {
-    const text = inner.replace(/<[^>]*>/g, '').trim()
+    const text = stripTags(inner).trim()
     const base = slugify(text) || 'section'
     const count = seen.get(base) ?? 0
     seen.set(base, count + 1)

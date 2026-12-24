@@ -1,0 +1,19 @@
+#!/bin/sh
+[ -n "$CI" ] && exit 0
+
+echo "Running Gitleaks secret scan..."
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks not installed: commit blocked (brew install gitleaks)."
+  exit 1
+fi
+gitleaks git --staged --redact --verbose || { echo "Secrets detected in staged changes: commit blocked."; exit 1; }
+
+if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.rs$'; then
+  # cargo fmt reads the working tree: it has to match what is staged.
+  if ! git diff --quiet -- '*.rs'; then
+    echo "Rust files have unstaged changes: stage them (git add) first. Commit blocked."
+    exit 1
+  fi
+  echo "Checking formatting..."
+  cargo fmt --all --check || { echo "Formatting differs: run cargo fmt --all, then git add. Commit blocked."; exit 1; }
+fi

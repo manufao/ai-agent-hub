@@ -1,11 +1,11 @@
 ---
 name: convention-project-structure
-description: "À utiliser pour organiser ou relire l'arborescence d'un projet (React, Svelte, NestJS ou autre) : un fichier par responsabilité, logique sortie des vues, ressources rangées, barrel files avec mesure, nommage des fichiers."
+description: "À utiliser pour organiser ou relire l'arborescence d'un projet (React, Svelte, NestJS, Rust ou autre) : un fichier par responsabilité, logique sortie des vues, ressources rangées, barrel files avec mesure, nommage des fichiers."
 ---
 
 # Structure de projet
 
-Une bonne structure permet de trouver un fichier sans chercher et de modifier une partie sans en ouvrir trois autres. Règles communes à tous les frameworks. Le spécifique est dans `convention-react`, `convention-svelte` et `convention-styling`.
+Une bonne structure permet de trouver un fichier sans chercher et de modifier une partie sans en ouvrir trois autres. Règles communes à tous les frameworks. Le spécifique est dans `convention-react`, `convention-svelte`, `convention-rust` et `convention-styling`. Projet Rust (crates, modules, `lib.rs`, nommage) : lire aussi `references/rust.md`.
 
 ## Quand l'utiliser
 
@@ -62,7 +62,7 @@ export * from './services'
 
 ## Instructions
 
-1. Lire l'arborescence et les instructions du projet (`CLAUDE.md`, `AGENTS.md`). Une convention déjà établie l'emporte : la signaler sans l'imposer.
+1. Lire l'arborescence et les instructions du projet (`AGENTS.md`, ou `CLAUDE.md` dans un projet qui n'a pas encore migré). Une convention déjà établie l'emporte : la signaler sans l'imposer.
 2. Chercher le code existant qui fait déjà ce qui est ajouté, et le signaler comme à réutiliser.
 3. Repérer les fichiers à plusieurs responsabilités et ceux qui dépassent nettement le repère de taille.
 4. Repérer ce qui est mal rangé et les dépendances dans le mauvais sens.

@@ -43,6 +43,6 @@ Les options comparées, la recommandation motivée, les décisions confirmées (
 - `adr-writing`
 - `requirements-grilling`
 - `plan-docs`
-- `convention-project-setup`, au démarrage d'un projet ou pour un projet sans outillage
+- `convention-project-setup` (`convention-rust-setup` pour Rust), au démarrage d'un projet ou pour un projet sans outillage
 - `convention-project-structure`
 - `convention-svelte`, pour une application SvelteKit
