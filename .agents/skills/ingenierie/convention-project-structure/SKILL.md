@@ -1,11 +1,11 @@
 ---
 name: convention-project-structure
-description: "À utiliser pour organiser ou relire l'arborescence d'un projet (React, Svelte, NestJS ou autre) : un fichier par responsabilité, logique sortie des vues, ressources rangées, barrel files avec mesure, nommage des fichiers."
+description: "À utiliser pour organiser ou relire l'arborescence d'un projet (React, Svelte, NestJS, Rust ou autre) : un fichier par responsabilité, logique sortie des vues, ressources rangées, barrel files avec mesure, nommage des fichiers."
 ---
 
 # Structure de projet
 
-Une bonne structure permet de trouver un fichier sans chercher et de modifier une partie sans en ouvrir trois autres. Règles communes à tous les frameworks. Le spécifique est dans `convention-react`, `convention-svelte` et `convention-styling`.
+Une bonne structure permet de trouver un fichier sans chercher et de modifier une partie sans en ouvrir trois autres. Règles communes à tous les frameworks. Le spécifique est dans `convention-react`, `convention-svelte`, `convention-rust` et `convention-styling`. Projet Rust (crates, modules, `lib.rs`, nommage) : lire aussi `references/rust.md`.
 
 ## Quand l'utiliser
 
@@ -55,14 +55,14 @@ export * from './services'
 **Nommage.**
 
 - Composants en PascalCase. Hooks, stores et utilitaires en camelCase. Constantes en UPPER_SNAKE_CASE.
-- Suffixe selon le rôle : interfaces en `…Interface` (`OtrsTicketInterface`, jamais `OtrsTicket`), DTO en `…Dto`, services en `…Service`, modules en `…Module` quand le framework a cette notion, commandes en `…Command`.
-- Fichiers et dossiers en kebab-case, avec le rôle en suffixe : `otrs-ticket.interface.ts`, `http-otrs-client-config.dto.ts`, `user.service.ts`. Exception : un fichier de composant suit la casse imposée par le framework (`Carousel.tsx`, `Carousel.svelte`).
+- Suffixe selon le rôle : interfaces en `…Interface` (`OtrsTicketInterface`, jamais `OtrsTicket`), DTO en `…Dto`, services en `…Service`, modules en `…Module` quand le framework a cette notion, commandes en `…Command`, schémas de validation (zod) en `…Schema`, leur type inféré sans suffixe (`AdFormatIdSchema`, `type AdFormatId = z.infer<typeof AdFormatIdSchema>`).
+- Fichiers et dossiers en kebab-case, avec le rôle en suffixe : `otrs-ticket.interface.ts`, `http-otrs-client-config.dto.ts`, `user.service.ts`. Un fichier n'a qu'un rôle : `.interface.ts` (interfaces), `.type.ts` (alias de type), `.schema.ts` (schémas de validation et leurs types inférés), `.constants.ts` (constantes), `.util.ts` (fonction utilitaire générique), `.rule.ts` (règle métier pure), `.port.ts` (contrat qu'un adaptateur implémente), en plus des rôles du framework (`.dto.ts`, `.service.ts`, `.module.ts`, `.command.ts`). Exception : un fichier de composant suit la casse imposée par le framework (`Carousel.tsx`, `Carousel.svelte`).
 - Bibliothèques en kebab-case, sous l'espace de noms du projet quand il en a un (`@<projet>/<nom-de-lib>`).
 - Tests : nom du fichier testé + `.test.ts` ou `.spec.ts`.
 
 ## Instructions
 
-1. Lire l'arborescence et les instructions du projet (`CLAUDE.md`, `AGENTS.md`). Une convention déjà établie l'emporte : la signaler sans l'imposer.
+1. Lire l'arborescence et les instructions du projet (`AGENTS.md`, ou `CLAUDE.md` dans un projet qui n'a pas encore migré). Une convention déjà établie l'emporte : la signaler sans l'imposer.
 2. Chercher le code existant qui fait déjà ce qui est ajouté, et le signaler comme à réutiliser.
 3. Repérer les fichiers à plusieurs responsabilités et ceux qui dépassent nettement le repère de taille.
 4. Repérer ce qui est mal rangé et les dépendances dans le mauvais sens.

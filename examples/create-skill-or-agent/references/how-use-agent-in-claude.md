@@ -25,6 +25,8 @@ Seuls `description` (et `name`) doivent être écrits en clair dans le wrapper :
 
    Ajouter `Skill` à `tools` dès que la persona cite des skills (section « Skills associés ») : sans cet outil, l'agent ne peut pas les charger et applique ses propres règles à la place.
 
+   `tools` est une liste blanche : les outils web et les serveurs MCP n'y sont pas hérités. Un agent qui s'appuie sur des bibliothèques, des frameworks ou des services y ajoute `WebSearch`, `WebFetch` et `mcp__context7__*` (tous les outils du serveur Context7), sinon il ne peut que se fier à ses connaissances, parfois dépassées.
+
    Claude Code n'exige pas que `name` soit identique au nom du fichier, mais c'est la convention de ce dépôt. Une faute de frappe dans un nom de champ (camelCase, comme `maxTurns`) n'est pas signalée : le champ est ignoré, et `claude --debug` liste ceux qu'il n'a pas reconnus.
 
 2. Corps : une seule ligne qui pointe vers le fichier canonique, rien de plus :
@@ -64,13 +66,14 @@ Le frontmatter accepte `model` (alias `sonnet`, `opus`, `haiku`, `fable`, identi
 
 | Agents | Modèle | Effort | Raison |
 |---|---|---|---|
-| Blueprint | `opus` | `max` | Définir la structure du projet : décision coûteuse à défaire, appelée rarement et seule |
-| Atlas, Forge, Inspector, Palette | `opus` | `medium` | Cadrer le besoin en User Stories, produire un plan que Junior exécutera sans l'interpréter, trouver des bugs, choisir une direction visuelle propre au sujet |
+| Blueprint | `opus` | `xhigh` | Définir la structure du projet : décision coûteuse à défaire, appelée rarement et seule |
+| Inspector | `opus` | `xhigh` | Trouver des bugs, des régressions et des failles : un défaut manqué en revue coûte bien plus cher qu'une revue plus longue |
+| Atlas, Forge, Palette | `opus` | `medium` | Cadrer le besoin en User Stories, produire un plan que Junior exécutera sans l'interpréter, choisir une direction visuelle propre au sujet |
 | Specimen, Refactor | `sonnet` | `high` | Cas limites et régressions à imaginer, dépendances à comprendre pour un refactoring peu risqué |
 | Verifier, Slice, Pulse, Gatekeeper, Courier, Scribe | `sonnet` | `medium` | Jugement sur des critères définis, ou tâches à plusieurs règles à respecter (conventions de projet, forge, affirmations vérifiées dans le code) |
 | Junior, Styx | `sonnet` | `low` | Exécuter un plan précis, publier un texte déjà validé avec des commandes connues |
 
-Pour vérifier ce qui tourne : `/tasks` affiche le modèle et l'effort de chaque sous-agent, `/effort` celui de la session. Un sous-agent reprend la réflexion étendue de la conversation : il n'existe pas de réglage de réflexion par agent. Blueprint tourne en session principale : on fixe aussi son effort au lancement (`claude --agent blueprint-architect --effort max`), car la documentation ne dit pas que celui du frontmatter s'y applique.
+Pour vérifier ce qui tourne : `/tasks` affiche le modèle et l'effort de chaque sous-agent, `/effort` celui de la session. Un sous-agent reprend la réflexion étendue de la conversation : il n'existe pas de réglage de réflexion par agent. Blueprint tourne en session principale : on fixe aussi son effort au lancement (`claude --agent blueprint-architect --effort xhigh`), car la documentation ne dit pas que celui du frontmatter s'y applique.
 
 Source — vérifier les noms de champs actuels avant de s'y fier : https://code.claude.com/docs/en/sub-agents
 

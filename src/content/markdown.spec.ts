@@ -46,6 +46,13 @@ describe('renderMarkdown', () => {
     ])
   })
 
+  it('leaves no angle bracket in the heading text, which the layout inserts as HTML', () => {
+    const { headings } = renderMarkdown('## A <b title="x>y">bold</b> > move & `<script>`')
+
+    expect(headings[0].text).not.toMatch(/[<>]/)
+    expect(headings[0].text).toContain('&lt;script&gt;')
+  })
+
   it('keeps ids unique when two headings share a name', () => {
     const { headings } = renderMarkdown('## Same\n\n## Same')
 

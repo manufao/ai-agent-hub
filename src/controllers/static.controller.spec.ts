@@ -7,30 +7,25 @@ import { beforeEach, describe, expect, it, type Mock, type Mocked, vi } from 'vi
 
 // Mock fs module
 vi.mock('fs', () => ({
-  existsSync: vi.fn(),
   readFileSync: vi.fn(),
-  statSync: vi.fn(),
 }))
 
-const file = { isFile: () => true }
-const directory = { isFile: () => false }
+const failWith = (code: string) => () => {
+  throw Object.assign(new Error(code), { code })
+}
 
 describe('Static Controllers', () => {
   let staticController: typeof import('./static.controller.js').staticController
   let licenseController: typeof import('./static.controller.js').licenseController
-  let mockExistsSync: Mock
   let mockReadFileSync: Mock
-  let mockStatSync: Mock
   let mockReq: Partial<IncomingMessage>
   let mockRes: Mocked<Partial<ServerResponse>>
 
   beforeEach(async () => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
 
     const fs = await import('fs')
-    mockExistsSync = fs.existsSync as Mock
     mockReadFileSync = fs.readFileSync as Mock
-    mockStatSync = fs.statSync as Mock
 
     mockReq = {
       url: '/css/output.css',
@@ -63,7 +58,6 @@ describe('Static Controllers', () => {
 
       it.each(cases)('should serve %s files with the right MIME type', (_label, url, contentType) => {
         const content = Buffer.from('content')
-        mockStatSync.mockReturnValue(file)
         mockReadFileSync.mockReturnValue(content)
         mockReq.url = url
 
@@ -75,20 +69,19 @@ describe('Static Controllers', () => {
       })
 
       it('should ignore the query string when looking for the file', () => {
-        mockStatSync.mockReturnValue(file)
         mockReadFileSync.mockReturnValue(Buffer.from('css'))
         mockReq.url = '/css/output.css?v=2'
 
         staticController(mockReq as IncomingMessage, mockRes as ServerResponse)
 
-        expect(mockStatSync.mock.calls[0][0]).toMatch(/public\/css\/output\.css$/)
+        expect(mockReadFileSync.mock.calls[0][0]).toMatch(/public\/css\/output\.css$/)
         expect(mockRes.writeHead).toHaveBeenCalledWith(200)
       })
     })
 
     describe('file not found', () => {
       it('should return a French 404 when the file does not exist', () => {
-        mockStatSync.mockReturnValue(undefined)
+        mockReadFileSync.mockImplementation(failWith('ENOENT'))
         mockReq.url = '/css/nonexistent.css'
 
         staticController(mockReq as IncomingMessage, mockRes as ServerResponse)
@@ -97,14 +90,29 @@ describe('Static Controllers', () => {
         expect(mockRes.end).toHaveBeenCalledWith(expect.stringContaining('Page introuvable'))
       })
 
-      it('should return 404 for a directory instead of failing to read it', () => {
-        mockStatSync.mockReturnValue(directory)
+      it('should return 404 for a directory', () => {
+        mockReadFileSync.mockImplementation(failWith('EISDIR'))
         mockReq.url = '/css/'
 
         staticController(mockReq as IncomingMessage, mockRes as ServerResponse)
 
         expect(mockRes.writeHead).toHaveBeenCalledWith(404)
-        expect(mockReadFileSync).not.toHaveBeenCalled()
+      })
+
+      it('should return 404 when a parent of the path is a file', () => {
+        mockReadFileSync.mockImplementation(failWith('ENOTDIR'))
+        mockReq.url = '/css/output.css/nested'
+
+        staticController(mockReq as IncomingMessage, mockRes as ServerResponse)
+
+        expect(mockRes.writeHead).toHaveBeenCalledWith(404)
+      })
+
+      it('should let an unexpected read error reach the router before any header is sent', () => {
+        mockReadFileSync.mockImplementation(failWith('EACCES'))
+
+        expect(() => staticController(mockReq as IncomingMessage, mockRes as ServerResponse)).toThrow('EACCES')
+        expect(mockRes.writeHead).not.toHaveBeenCalled()
       })
 
       it('should return 404 when the URL is undefined', () => {
@@ -113,7 +121,7 @@ describe('Static Controllers', () => {
         staticController(mockReq as IncomingMessage, mockRes as ServerResponse)
 
         expect(mockRes.writeHead).toHaveBeenCalledWith(404)
-        expect(mockStatSync).not.toHaveBeenCalled()
+        expect(mockReadFileSync).not.toHaveBeenCalled()
       })
     })
 
@@ -128,13 +136,11 @@ describe('Static Controllers', () => {
       ]
 
       it.each(attacks)('should answer 404 without touching the filesystem for %s', url => {
-        mockStatSync.mockReturnValue(file)
         mockReq.url = url
 
         staticController(mockReq as IncomingMessage, mockRes as ServerResponse)
 
         expect(mockRes.writeHead).toHaveBeenCalledWith(404)
-        expect(mockStatSync).not.toHaveBeenCalled()
         expect(mockReadFileSync).not.toHaveBeenCalled()
       })
     })
@@ -144,7 +150,6 @@ describe('Static Controllers', () => {
     it('should serve LICENSE file when it exists', () => {
       const licenseContent = 'MIT License\n\nCopyright...'
 
-      mockExistsSync.mockReturnValue(true)
       mockReadFileSync.mockReturnValue(licenseContent)
       mockReq.url = '/LICENSE'
 
@@ -156,7 +161,7 @@ describe('Static Controllers', () => {
     })
 
     it('should return a French 404 when LICENSE file does not exist', () => {
-      mockExistsSync.mockReturnValue(false)
+      mockReadFileSync.mockImplementation(failWith('ENOENT'))
       mockReq.url = '/LICENSE'
 
       licenseController(mockReq as IncomingMessage, mockRes as ServerResponse)
@@ -166,7 +171,7 @@ describe('Static Controllers', () => {
     })
 
     it('should let a read error reach the router, which answers 500', () => {
-      mockExistsSync.mockImplementation(() => {
+      mockReadFileSync.mockImplementation(() => {
         throw new Error('File system error')
       })
 
