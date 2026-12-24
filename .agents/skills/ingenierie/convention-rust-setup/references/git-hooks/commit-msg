@@ -1,0 +1,23 @@
+#!/bin/sh
+[ -n "$CI" ] && exit 0
+
+# Conventional Commits: <type>(<scope>)!: <subject>, subject in lower case,
+# without a final period, at most 72 characters.
+# Git runs this hook before stripping comments and blank lines: take the first
+# line that is neither, without a trailing CR.
+header=$(grep -v '^#' "$1" | sed '/^[[:space:]]*$/d' | head -n 1 | tr -d '\r')
+case "$header" in
+  "fixup! "* | "squash! "* | "amend! "* | "Merge "* | "Revert "*) exit 0 ;;
+esac
+
+# Checked byte by byte (C locale), whatever the hook's locale: the length
+# counts characters by dropping UTF-8 continuation bytes.
+pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9-]+\))?!?: [^A-Z ](.*[^.])?$'
+subject=${header#*: }
+length=$(printf '%s' "$subject" | LC_ALL=C tr -d '\200-\277' | wc -c | tr -d ' ')
+if ! printf '%s' "$header" | LC_ALL=C grep -qE "$pattern" || [ "$length" -gt 72 ]; then
+  echo "Invalid commit message: \"$header\""
+  echo "Expected: <type>(<scope>): <subject>, type among build chore ci docs feat fix perf refactor revert style test,"
+  echo "subject in lower case, without a final period, 72 characters at most."
+  exit 1
+fi

@@ -47,4 +47,4 @@ Un plan numéroté : pour chaque étape, les fichiers touchés, ce qui change, l
 - `convention-project-structure`
 - `convention-styling`
 - `convention-accessibility`
-- `convention-react` ou `convention-svelte`, selon la stack du projet
+- `convention-react`, `convention-svelte` ou `convention-rust`, selon la stack du projet
