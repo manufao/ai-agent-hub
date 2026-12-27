@@ -131,6 +131,8 @@ L'onglet Security d'un dépôt privé demande l'offre payante GitHub Code Securi
     retention-days: 3
 ```
 
+Dans `dependency-scan`, retirer l'étape `upload-sarif` et `security-events: write` : le tableau des journaux et le statut du job suffisent.
+
 Dans `zap-scan`, remplacer l'étape du scan ZAP par celle-ci, suivie de l'envoi du rapport :
 
 ```yaml
