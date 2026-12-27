@@ -20,7 +20,7 @@
         "required_status_checks": [
           { "context": "Lint, types and build", "integration_id": 15368 },
           { "context": "Secret Scanning (Gitleaks)", "integration_id": 15368 },
-          { "context": "Dependency Scanning (pnpm audit)", "integration_id": 15368 }
+          { "context": "Dependency Scanning (OSV-Scanner)", "integration_id": 15368 }
         ]
     } }
   ]
