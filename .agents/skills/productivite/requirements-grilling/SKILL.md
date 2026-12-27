@@ -5,7 +5,7 @@ description: "À utiliser pour éprouver une demande, un plan ou une décision f
 
 # Requirements grilling
 
-Interroger l'utilisateur sans relâche sur une idée, un plan ou une décision, jusqu'à ce qu'il ne reste plus aucune zone d'ombre. Le skill évite d'écrire une story, un plan ou une ADR à partir d'hypothèses non dites.
+Interroger l'utilisateur sur une idée, un plan ou une décision, jusqu'à ce qu'il ne reste plus aucune zone d'ombre. Le skill évite d'écrire une story, un plan ou une ADR à partir d'hypothèses non dites.
 
 ## Quand l'utiliser
 
@@ -34,6 +34,8 @@ La **frontière** est l'ensemble des décisions dont les prérequis sont déjà 
 7. Résumer les décisions prises et les points laissés ouverts, puis demander confirmation. Ne rien produire ni modifier avant que l'utilisateur confirme la compréhension partagée.
 
 Les faits sont l'affaire de l'agent. Les décisions restent à l'utilisateur : les lui poser, attendre sa réponse, ne jamais trancher à sa place.
+
+Exception : quand la consigne demande de répondre soi-même aux questions, sans les poser, répondre d'abord par les faits, à défaut par la réponse recommandée, en notant la source de chaque réponse. Une question sans réponse défendable reste un point ouvert.
 
 ## Format de sortie
 
