@@ -22,6 +22,7 @@ Ce qui est propre à Svelte 5. Dossiers et barrels : `convention-project-structu
 | Props | `let { title, count = 0 }: Props = $props()` | `export let title` |
 | Événements | `onclick={handleClick}` | `on:click={handleClick}` |
 
+- Vérifier la version de Svelte du projet (`package.json`) avant d'écrire du code : la syntaxe recommandée change d'une version à l'autre. Lire les avertissements du build et de `svelte-check`, surtout après une mise à jour : une écriture signalée comme dépréciée se remplace par celle que le message indique, si la version du projet la prend en charge.
 - Préférer `$derived` à `$effect` : un `$effect` qui écrit dans un `$state` est presque toujours un `$derived` mal écrit. `$effect` sert à synchroniser avec l'extérieur (DOM, timer, abonnement), avec nettoyage si besoin.
 - Toujours une `interface Props` nommée. Les callbacks en props s'écrivent en minuscules (`onclick`, `onsubmit`). `bind:value` reste valide, en vérifiant son type.
 - Ordre du fichier : `<script>`, markup, `<style>`. Un composant par fichier, en PascalCase.
