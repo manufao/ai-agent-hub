@@ -5,7 +5,7 @@ description: "À utiliser pour rédiger un message de commit ou un titre de pull
 
 # Commit au format Conventional Commits
 
-Un historique lisible se relit comme un journal : un commit, un sujet, un titre qui dit quoi. Ce format est aussi vérifié automatiquement par `commitlint` dans ce dépôt.
+Un historique lisible se relit comme un journal : un commit, un sujet, un titre qui dit quoi. Quand le dépôt a `commitlint` ou un hook `commit-msg`, ce format est aussi vérifié automatiquement.
 
 ## Quand l'utiliser
 
@@ -14,7 +14,7 @@ Un historique lisible se relit comme un journal : un commit, un sujet, un titre 
 
 ## Instructions
 
-1. Regarder `git status`, `git diff` et `git log -5` : le style existant et la langue des messages du dépôt s'imposent (anglais ici).
+1. Regarder `git status`, `git diff` et `git log -5` : le style existant et la langue des messages du dépôt s'imposent.
 2. Découper les changements en appliquant les règles de découpage ci-dessous, dans leur ordre de priorité.
 3. Relever dans le diff ce qui n'a rien à faire dans un commit : code de debug, code commenté, secret, `@ts-ignore` sans explication. Le signaler, ne pas le committer.
 4. Indexer les fichiers un par un avec `git add <fichier>`, jamais `git add -A` ni `git add .`.

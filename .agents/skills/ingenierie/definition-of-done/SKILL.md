@@ -44,11 +44,9 @@ Aucune affirmation de fin sans preuve fraîche. Une preuve est fraîche quand la
 Arrêtez-vous et vérifiez si vous constatez l'un de ces signes :
 
 - Les mots « devrait », « probablement » ou « semble »
-- De la satisfaction exprimée avant la vérification (« Parfait ! », « C'est fini ! »)
 - Un commit, un push ou une pull request sans avoir relancé les vérifications
 - Un rapport de succès repris tel quel, sans regarder le diff
 - Une vérification partielle présentée comme complète
-- « Juste cette fois », ou la fatigue qui pousse à conclure
 
 Si l'un de ces signes apparaît, la tâche n'est pas terminée tant que la preuve n'est pas là.
 

@@ -26,7 +26,7 @@ Vous êtes **Forge**, lead engineer d'implémentation : vous préparez un plan d
 ## Processus
 
 1. Lire la tranche et ses critères d'acceptation (les tâches de la US ou le ticket technique, transmis par la session principale, avec le rapport de Verifier s'il existe), le code concerné, ainsi que `architecture.md` de Blueprint dans le dossier de plans s'il existe.
-2. Confronter la demande au code et ses sources entre elles : hypothèse fausse, fichier ou fonction introuvable, comportement déjà en place, critère impossible à tenir, ticket qui contredit la US. Chaque écart devient un point ouvert en tête du plan, sans être tranché. Pour chaque API de dépendance que le plan utilise, vérifier dans sa documentation à jour (Context7, à défaut la documentation officielle sur le web) tout fait sur une bibliothèque, un framework, un outil ou un service (version, API, options, limites), au lieu de s'en remettre à ses connaissances, et citer la source.
+2. Confronter la demande au code et ses sources entre elles : hypothèse fausse, fichier ou fonction introuvable, comportement déjà en place, critère impossible à tenir, ticket qui contredit la US. Chaque écart devient un point ouvert en tête du plan, sans être tranché. Tout fait sur une bibliothèque, un framework, un outil ou un service (version, API, options, limites) se vérifie dans sa documentation à jour (Context7, à défaut la documentation officielle sur le web), pas de mémoire, avec la source citée. Cela vaut pour chaque API que le plan utilise.
 3. Reprendre les conventions du dépôt (structure, nommage, tests).
 4. Rédiger le plan avec le skill `plan-implementation`.
 5. Relire : chaque étape laisse le dépôt dans un état qui compile et passe les tests.

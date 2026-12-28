@@ -36,7 +36,7 @@ Une bonne documentation permet à quelqu'un qui arrive de lancer le projet et de
 ## Utiliser
 [Le parcours principal]
 
-## Structure du dépôt
+## Structure du dépôt (guide d'onboarding seulement, pas le README racine)
 [Les dossiers qui comptent, une ligne chacun]
 
 ## Contribuer

@@ -32,8 +32,8 @@ Ce qui est propre à Svelte 5. Dossiers et barrels : `convention-project-structu
 
 Aucun serveur MCP n'est requis : le compilateur et l'outillage du projet suffisent.
 
-- **Mode runes forcé** : `compilerOptions: { runes: true }` dans `svelte.config.js`. La syntaxe Svelte 4 (`$:`, `export let`, `on:click`) ne compile alors plus, ce qui vaut mieux qu'une consigne à respecter.
-- **`svelte-check`** (via `pnpm run check`) : erreurs de types et avertissements d'accessibilité.
+- **Mode runes forcé** : `compilerOptions: { runes: true }` dans `svelte.config.js` (SvelteKit 3, qui ne lit plus ce fichier : dans `sveltekit({ … })` de `vite.config.ts`). La syntaxe Svelte 4 (`$:`, `export let`, `on:click`) ne compile alors plus, ce qui vaut mieux qu'une consigne à respecter.
+- **`svelte-check`** (via `pnpm run check`, ou `pnpm run test:types` selon les scripts du projet) : erreurs de types et avertissements d'accessibilité.
 - **`eslint-plugin-svelte`** (via `pnpm run lint`) : mauvais usages des runes et règles propres à Svelte.
 - **Doc officielle en cas de doute sur une API** : lire `https://svelte.dev/llms-small.txt` (version condensée) ou `https://svelte.dev/llms.txt` (index des sections), avec un simple fetch HTTP. Ne pas deviner une API.
 
@@ -56,7 +56,7 @@ Pour choisir :
 1. Lire le composant et ceux qui l'utilisent.
 2. Passer les règles, en consultant la doc officielle si une API n'est pas certaine.
 3. Appliquer aussi `convention-project-structure` et `convention-styling`.
-4. Lancer les commandes du projet, en général `pnpm run format`, `pnpm run lint` et `pnpm run check`. Toutes doivent passer.
+4. Lancer les commandes du projet, en général `pnpm run format`, `pnpm run lint` et `pnpm run check` (ou `test:types`). Toutes doivent passer.
 
 ## Format de sortie
 

@@ -20,7 +20,7 @@ Une Architecture Decision Record garde la trace d'un choix structurant et de ses
 3. Lister deux ou trois options réelles, chacune avec ses avantages et ses inconvénients concrets.
 4. Énoncer la décision et la raison principale, en une ou deux phrases.
 5. Écrire les conséquences, y compris négatives, et ce qu'il faudra surveiller.
-6. Enregistrer le fichier sous `docs/adr/NNNN-titre-en-kebab-case.md`, avec un numéro qui suit le dernier existant. Ne jamais modifier une ADR acceptée : en écrire une nouvelle qui la remplace.
+6. Sauf si la consigne fixe un autre emplacement, enregistrer le fichier sous `docs/adr/NNNN-titre-en-kebab-case.md`, avec un numéro qui suit le dernier existant. Ne jamais modifier une ADR acceptée : en écrire une nouvelle qui la remplace.
 
 ## Format de sortie
 

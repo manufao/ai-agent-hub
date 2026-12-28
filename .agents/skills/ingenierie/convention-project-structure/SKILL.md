@@ -14,7 +14,7 @@ Une bonne structure permet de trouver un fichier sans chercher et de modifier un
 
 ## Règles
 
-**Un fichier, une responsabilité.** Un composant, un service ou un module par fichier, nommé d'après ce qu'il contient. Au-delà d'environ 150 lignes, chercher ce qui s'extrait (repère, pas plafond). Une vue assemble et affiche, sans logique métier ni données en dur.
+**Un fichier, une responsabilité.** Un composant, un service ou un module par fichier, nommé d'après ce qu'il contient. Un fichier TypeScript ne dépasse pas 150 lignes, hors lignes vides et commentaires (règle ESLint `max-lines`, en erreur) : au-delà, extraire. Pour les autres langages, 150 lignes est un repère pour chercher ce qui s'extrait. Une vue assemble et affiche, sans logique métier ni données en dur.
 
 **Où ranger quoi** (noms à adapter au framework) :
 
@@ -64,7 +64,7 @@ export * from './services'
 
 1. Lire l'arborescence et les instructions du projet (`AGENTS.md`, ou `CLAUDE.md` dans un projet qui n'a pas encore migré). Une convention déjà établie l'emporte : la signaler sans l'imposer.
 2. Chercher le code existant qui fait déjà ce qui est ajouté, et le signaler comme à réutiliser.
-3. Repérer les fichiers à plusieurs responsabilités et ceux qui dépassent nettement le repère de taille.
+3. Repérer les fichiers à plusieurs responsabilités et ceux qui dépassent la limite de taille.
 4. Repérer ce qui est mal rangé et les dépendances dans le mauvais sens.
 5. Vérifier les barrels : un `index.ts` par sous-dossier exposé, la racine comme seul point d'entrée, aucun import interne via le barrel.
 6. Vérifier le nommage : casse, suffixe de rôle, nom de fichier.
