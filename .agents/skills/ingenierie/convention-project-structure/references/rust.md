@@ -19,7 +19,7 @@ Les règles de `SKILL.md` valent telles quelles ; voici leur application à Carg
 | Implémentation du contrat (HTTP, fichiers, base) | crate ou module d'adaptateurs |
 | Types d'erreur | `error.rs` de la crate ou du module |
 | Tests unitaires | module `#[cfg(test)] mod tests` du fichier testé |
-| Tests d'intégration | `crates/<crate>/tests/` |
+| Tests e2e | `crates/<crate>/tests/` |
 
 ## Point d'entrée public (équivalent des barrels)
 
