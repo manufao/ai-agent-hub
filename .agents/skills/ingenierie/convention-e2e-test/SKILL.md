@@ -33,6 +33,9 @@ Comment écrire un test e2e : un scénario Gherkin, des steps qui appellent des 
 
 - L'action testée passe par l'interface.
 - Les préconditions passent par la base.
+- La base est une vraie base de test, du même moteur que la production, avec les migrations du projet appliquées. Jamais de mock, jamais la base de production ni une base partagée.
+- Chaque scénario pose ses données et ne dépend pas de celles d'un autre.
+- Un effet invisible à l'écran (contrainte, suppression en cascade, écritures concurrentes) se vérifie en relisant la base après l'action.
 - Une précondition qui revient souvent devient un jeu de données nommé, désigné dans le scénario par sa description (« un compte "PEA de référence" »).
 
 **Captures d'écran.**
@@ -51,7 +54,7 @@ Comment écrire un test e2e : un scénario Gherkin, des steps qui appellent des 
 
 **Migration.** Famille par famille, une issue chacune, en commençant par une famille pilote. Jamais plusieurs familles d'un coup.
 
-**Interdits.** Attente fixe (`sleep`, `wait(ms)`), `skip`, `only`, `console.log`, un scénario qui dépend d'un autre ou de leur ordre, un commentaire qui décrit ce que fait une ligne.
+**Interdits.** Créer un test d'intégration : il n'existe que des tests unitaires et des e2e. Attente fixe (`sleep`, `wait(ms)`), `skip`, `only`, `console.log`, un scénario qui dépend d'un autre ou de leur ordre, un commentaire qui décrit ce que fait une ligne.
 
 ## Instructions
 

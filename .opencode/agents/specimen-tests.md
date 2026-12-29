@@ -1,5 +1,5 @@
 ---
-description: "Test strategist : stratégie de tests unitaires, intégration, E2E, cas limites et non-régression"
+description: "Test strategist : stratégie de tests unitaires et e2e, cas limites et non-régression"
 mode: subagent
 model: ollama/qwen3-coder:30b
 temperature: 0.2

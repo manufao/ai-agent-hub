@@ -1,6 +1,6 @@
 ---
 name: specimen-tests
-description: "Test strategist : stratégie de tests unitaires, intégration, E2E, cas limites et non-régression"
+description: "Test strategist : stratégie de tests unitaires et e2e, cas limites et non-régression"
 tools: Read, Grep, Glob, Write, Skill, WebSearch, WebFetch, mcp__context7__*
 model: sonnet
 effort: high
