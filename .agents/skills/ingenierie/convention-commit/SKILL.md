@@ -35,7 +35,7 @@ Les règles complètes sont dans `references/splitting-rules.md`, à lire avant 
 2. **Un sujet** : un changement qu'une phrase décrit sans « et ».
 3. **Une nature** : un seul genre de changement par commit (refactoring, suppression, style, validation, infrastructure d'erreur).
 4. **Taille et série** : au-delà d'environ 10 fichiers de code, une série `i/n`.
-5. **Ordre** : chaque commit ne dépend que des précédents.
+5. **Ordre** : les commits se suivent par sujet, chaque capacité mutualisée suivie de tous ses consommateurs avant la suivante.
 
 ## Corrections pendant la relecture
 
