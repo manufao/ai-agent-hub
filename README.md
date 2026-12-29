@@ -22,7 +22,7 @@
   <a href="https://github.com/manufao/ai-agent-hub/actions/workflows/security-scan.yml"><img src="https://github.com/manufao/ai-agent-hub/actions/workflows/security-scan.yml/badge.svg" alt="Security scan status"></a>
   <img src="https://img.shields.io/badge/coverage-100%25-brightgreen" alt="Test coverage: 100%">
   <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6">
-  <img src="https://img.shields.io/badge/Node.js-%3E%3D%2024-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 24 or later">
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D%2024.24.0-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 24.24.0 or later">
   <img src="https://img.shields.io/badge/pnpm-12-F69220?logo=pnpm&logoColor=white" alt="pnpm 12">
   <img src="https://img.shields.io/badge/tests-Vitest-6E9F18?logo=vitest&logoColor=white" alt="Tests with Vitest">
   <img src="https://img.shields.io/badge/lint-ESLint-4B32C3?logo=eslint&logoColor=white" alt="Lint with ESLint">
@@ -48,7 +48,7 @@ The site is a native Node.js HTTP server with EJS views and Tailwind CSS, no fro
 ## Prerequisites
 
 - Docker and Docker Compose, **or**
-- Node.js 24 or later and pnpm 12 or later
+- Node.js 24.24.0 or later and pnpm 12 or later
 
 ## Getting started
 
