@@ -29,6 +29,7 @@ Une revue utile trouve les problèmes qui coûteront cher plus tard, et ignore l
 - Pas de régression sur les comportements voisins
 - Les tests couvrent le nouveau comportement et échoueraient s'il cassait
 - Les responsabilités sont séparées ; pas de duplication évitable
+- Aucun mécanisme existant n'est réécrit : pour chaque élément ajouté (route, service, composant, hook, exception, utilitaire), chercher dans le reste du dépôt, code partagé et autres applications compris, et dans le framework comment le même besoin est déjà traité, puis comparer. Lire d'abord le modèle que cite la story ou la tâche. Un mécanisme réécrit sans raison est **important**, avec le fichier du modèle cité dans la remarque
 - Les noms disent ce que font les fonctions ; la complexité est justifiée
 - Le coût de performance est raisonnable sur les volumes réels
 - Aucun code de debug laissé (`console.log`, `debugger`), aucun code mort ou commenté
