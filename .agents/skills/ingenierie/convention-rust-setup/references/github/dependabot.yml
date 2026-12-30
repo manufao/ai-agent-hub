@@ -1,11 +1,13 @@
-# Weekly updates. Minor and patch crate updates are grouped in one PR;
+# Monthly updates. Minor and patch crate updates are grouped in one PR;
 # major versions come separately (5 open PRs at most).
+# Dependency security fixes do not wait for this schedule: they are enabled on the repository, not here.
+# Exception: an action pinned to a SHA gets no alert, so its fix follows the monthly schedule.
 version: 2
 updates:
   - package-ecosystem: cargo
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     # Wait 7 days before proposing a freshly published version (supply chain)
     cooldown:
@@ -18,7 +20,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     cooldown:
       default-days: 7
     commit-message:
