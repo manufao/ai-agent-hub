@@ -68,7 +68,7 @@ it('should show the next figurine when next is clicked', async () => {
 - les tableaux et objets vides ;
 - pour une fonction asynchrone, la promesse résolue **et** rejetée.
 
-**Interdits.** Tester le comportement par défaut du framework. Laisser `it.skip`, `describe.skip`, `it.only` ou un `console.log`. Augmenter un timeout sans nécessité démontrée. Faire un `import()` dynamique dans un test ou un `beforeEach` (imports statiques en haut, ou fonction utilitaire au niveau du module). Oublier le `await` d'une interaction utilisateur. Modifier le code source pour le rendre testable sans le signaler : un test n'écrit que dans les fichiers de test.
+**Interdits.** Créer un test d'intégration : ce qui demande une vraie ressource se vérifie en e2e (`convention-e2e-test`). Tester le comportement par défaut du framework. Laisser `it.skip`, `describe.skip`, `it.only` ou un `console.log`. Augmenter un timeout sans nécessité démontrée. Faire un `import()` dynamique dans un test ou un `beforeEach` (imports statiques en haut, ou fonction utilitaire au niveau du module). Oublier le `await` d'une interaction utilisateur. Modifier le code source pour le rendre testable sans le signaler : un test n'écrit que dans les fichiers de test.
 
 **Par framework.**
 

@@ -17,6 +17,7 @@ Un sujet est un changement qu'une phrase décrit sans « et ».
 - Le mot « et » dans le sujet signale deux commits : découper.
 - Un changement sur deux modules se découpe en un commit par module.
 - Une capacité ajoutée à une bibliothèque partagée et son utilisation par une application sont deux commits : la bibliothèque d'abord, puis un commit par application consommatrice.
+- Un commit d'application ne branche qu'une seule capacité de la bibliothèque. Quand une application adopte plusieurs capacités, elle reçoit un commit par capacité, pas un commit qui les branche toutes.
 
 ## 3. Une nature
 
@@ -41,4 +42,5 @@ Un fichier qui mêle des changements de commits différents se découpe par morc
 
 ## 5. Ordre
 
-- Dans une série, chaque partie ne dépend que des précédentes : types, interfaces et entités d'abord, puis services, puis points d'entrée et branchement.
+- Les commits se suivent par sujet : une capacité mutualisée est suivie immédiatement de tous ses consommateurs, avant la capacité suivante. Exemple : générateur commun, son usage dans l'application A, son usage dans l'application B ; puis règle commune, son usage dans A, son usage dans B. Ainsi, chaque mutualisation se justifie par ses consommateurs dès sa lecture, et on ne voit pas une méthode « commune » qu'une seule application utiliserait.
+- Dans une série, les parties suivent les couches : types, interfaces et entités, puis services, puis points d'entrée et branchement.

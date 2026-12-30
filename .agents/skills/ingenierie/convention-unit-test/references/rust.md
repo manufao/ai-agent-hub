@@ -5,7 +5,7 @@ Les règles de `SKILL.md` valent en Rust (un test par chemin, `// Given`, `// Wh
 ## Emplacement et structure
 
 - Tests unitaires dans un module `#[cfg(test)] mod tests` en bas du fichier testé, qui importe l'unité par `use super::…`. Au-delà d'un écran de tests, le module passe dans un fichier voisin (`ranking/tests.rs`, déclaré par `#[cfg(test)] mod tests;`).
-- Tests d'intégration, qui n'utilisent que l'API publique de la crate, dans `crates/<crate>/tests/`.
+- Tests e2e, qui lancent le vrai binaire ou envoient de vraies requêtes au serveur démarré, dans `crates/<crate>/tests/`.
 - Les deux niveaux de `describe` deviennent des modules : `mod tests` pour l'unité, un sous-module par fonction testée (`mod next { … }`). Jamais de troisième niveau.
 
 ## Nom des tests
@@ -15,7 +15,7 @@ Les règles de `SKILL.md` valent en Rust (un test par chemin, `// Given`, `// Wh
 ## Corps et assertions
 
 - `assert_eq!` et `assert_ne!` plutôt que `assert!(a == b)`, pour que l'échec affiche les deux valeurs. `assert!(matches!(result, Err(MyError::Expired { .. })))` pour une variante d'erreur.
-- `unwrap` et `expect` sont permis dans un test (`clippy.toml` : `allow-unwrap-in-tests`), un `expect("…")` dit ce qui était attendu. Cette permission ne vaut que dans les fonctions `#[test]` et le code sous `#[cfg(test)]` : une fonction d'aide d'un test d'intégration (`tests/`) va dans un module `#[cfg(test)]` (`#[cfg(test)] mod common;`).
+- `unwrap` et `expect` sont permis dans un test (`clippy.toml` : `allow-unwrap-in-tests`), un `expect("…")` dit ce qui était attendu. Cette permission ne vaut que dans les fonctions `#[test]` et le code sous `#[cfg(test)]` : une fonction d'aide d'un test e2e (`tests/`) va dans un module `#[cfg(test)]` (`#[cfg(test)] mod common;`).
 - Un test renvoie `()`, pas `Result<(), E>` : un `?` masquerait la ligne qui échoue.
 - Pas de `#[should_panic]` : le code testé ne panique pas, il renvoie une erreur, et c'est elle qu'on vérifie.
 

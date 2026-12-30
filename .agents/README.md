@@ -69,7 +69,7 @@ make up
 
 Puis ouvrir [http://localhost:3000](http://localhost:3000). `make down` arrête l'environnement.
 
-**Sans Docker (Node 24+, pnpm 12+) :**
+**Sans Docker (Node 24.24.0+, pnpm 12+) :**
 
 ```bash
 pnpm install
