@@ -140,8 +140,9 @@ if [ -n "$rust_locks" ]; then
       config=$(deny_config "$lock_dir")
       # --workspace: with a [package] in the root Cargo.toml, cargo-deny would skip the
       # members that the root crate does not depend on.
+      # --all-features: optional dependencies are checked too.
       # Exit code 1 means a finding as well as a failure: only the summary tells them apart.
-      summary=$(cd -- "./$lock_dir" && cargo deny --workspace --color never --config "$config" --locked check advisories </dev/null)
+      summary=$(cd -- "./$lock_dir" && cargo deny --workspace --all-features --color never --config "$config" --locked check advisories </dev/null)
       status=$?
       printf '%s\n' "$summary"
       case "$status:$summary" in
