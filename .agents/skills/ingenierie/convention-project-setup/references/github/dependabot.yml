@@ -1,12 +1,14 @@
-# Mises à jour hebdomadaires. Les changements mineurs et correctifs npm sont regroupés en une PR ;
+# Mises à jour mensuelles. Les changements mineurs et correctifs npm sont regroupés en une PR ;
 # les versions majeures arrivent séparément (5 PR ouvertes au plus).
 # `npm` couvre aussi pnpm (Dependabot lit pnpm-lock.yaml).
+# Les correctifs de sécurité des dépendances n'attendent pas cette échéance : ils s'activent sur le dépôt, pas ici.
+# Exception : une action épinglée sur un SHA n'a pas d'alerte, son correctif suit le rythme mensuel.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     # Délai de 7 jours avant de proposer une version tout juste publiée (chaîne d'approvisionnement)
     cooldown:
@@ -19,7 +21,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     cooldown:
       default-days: 7
     commit-message:
