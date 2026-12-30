@@ -128,13 +128,15 @@ Les hooks sont versionnés, avec leur droit d'exécution : Git ignore sans bloqu
 
 Gitleaks s'installe avec `brew install gitleaks`. Dépôt public : le `pre-commit` l'ignore s'il manque, et la CI le rattrape. Dépôt privé : il est obligatoire, le push est refusé s'il manque ou ne peut pas terminer.
 
+Dépôt privé avec un `pnpm-lock.yaml` : OSV-Scanner est obligatoire aussi, en version 2.7.1 au minimum (`brew install osv-scanner`, ou `brew upgrade osv-scanner`). Avec un `Cargo.lock`, c'est cargo-deny (`cargo install --locked cargo-deny`). Les deux ont besoin du réseau à chaque push.
+
 ### Contrôles d'un push sur un dépôt privé
 
-`pre-push` lance `quality-checks` sur les fichiers du disque, puis `security-checks` sur une copie exacte de chaque commit poussé. `security-checks` cherche les secrets dans tout l'historique de ce commit. Un fichier de contrôle manquant ou non exécutable, un outil en panne ou une interruption refuse le push. Une suppression de branche ne passe que par `quality-checks`.
+`pre-push` lance `quality-checks` sur les fichiers du disque, puis `security-checks` sur une copie exacte de chaque commit poussé. `security-checks` cherche les secrets dans tout l'historique de ce commit, puis les failles connues de ses dépendances : OSV-Scanner si le commit contient un `pnpm-lock.yaml`, cargo-deny pour chaque `Cargo.lock`, sous-dossiers compris. Un commit sans aucun de ces fichiers est refusé. Un fichier de contrôle manquant ou non exécutable, un outil en panne ou une interruption refuse le push. Une suppression de branche ne passe que par `quality-checks`.
 
-Juste après l'installation, lancer `.githooks/security-checks HEAD .` : sur un projet existant, un ancien secret bloquerait sinon le premier push. Lancé ainsi, il lit les exceptions du disque ; au push, seules les exceptions commitées comptent.
+Juste après l'installation, une fois le fichier de verrouillage commité, lancer `.githooks/security-checks HEAD .` : sur un projet existant, un ancien secret ou une dépendance vulnérable bloquerait sinon le premier push. Lancé ainsi, il lit les fichiers de verrouillage et les exceptions du disque ; au push, seuls ceux du commit comptent.
 
-Un vrai secret se révoque d'abord, toujours. Ensuite, deux façons d'accepter un constat, avec sa raison :
+Un vrai secret se révoque d'abord, toujours. Ensuite, deux façons d'accepter un secret, avec sa raison :
 
 - Faux secret : le commentaire `gitleaks:allow` sur sa ligne, la raison dans un commentaire juste au-dessus. Il ne vaut que pour les commits où la ligne porte déjà ce commentaire : si un commit plus ancien contient la ligne sans lui, réécrire ce commit avant de le pousser, ou utiliser `.gitleaksignore`.
 - Secret révoqué resté dans l'historique : une ligne `fichier:règle:ligne` dans `.gitleaksignore`, à la racine, sous un commentaire `#` qui donne la raison. Gitleaks affiche ces trois valeurs (`File`, `RuleID`, `Line`). Ne pas recopier l'empreinte `Fingerprint`, qui commence par le commit : la fusion en squash change ce commit, et l'exception ne vaudrait plus sur la branche par défaut. Si le secret apparaît à plusieurs lignes au fil des commits, inscrire chaque ligne signalée.
@@ -145,6 +147,31 @@ src/config.ts:github-pat:12
 ```
 
 Limite connue : le contenu d'un fichier marqué `-diff` n'est pas lu, dans `.gitattributes` comme dans les attributs Git propres au poste.
+
+Projet existant : garder les exceptions déjà inscrites dans `osv-scanner.toml` ou `deny.toml`, et les revoir une par une.
+
+Une dépendance vulnérable se met à jour d'abord. Si aucun correctif n'est installable, ou si la faille ne touche pas le projet, l'accepter avec sa raison, dans un fichier commité.
+
+Node : `osv-scanner.toml`, dans le même dossier que le `pnpm-lock.yaml` concerné (il ne vaut pas pour les sous-dossiers). La date d'expiration s'écrit `effectiveUntil` : passée cette date, la faille bloque de nouveau.
+
+```toml
+[[IgnoredVulns]]
+id = "GHSA-xxxx-xxxx-xxxx"
+effectiveUntil = 2027-01-31T00:00:00Z
+reason = "Outil de développement seulement, correctif attendu"
+```
+
+Rust : `ignore`, dans la section `[advisories]` de `deny.toml`.
+
+```toml
+ignore = [
+    { id = "RUSTSEC-0000-0000", reason = "Fonction concernée jamais appelée" },
+]
+```
+
+Projet avec un `pnpm-lock.yaml` et un `Cargo.lock` : OSV-Scanner lit aussi le `Cargo.lock`. Une faille Rust acceptée s'inscrit alors dans `deny.toml` et dans un `osv-scanner.toml` à côté du `Cargo.lock`.
+
+Ne pas lister un fichier de verrouillage commité dans `.gitignore` : OSV-Scanner ne le lirait pas, et le push serait refusé.
 
 `package.json` :
 
