@@ -1,0 +1,59 @@
+#!/bin/sh
+# Pre-push entry point of a private repository, for Node and Rust projects.
+# quality-checks runs on the working tree, security-checks on an exact copy of each
+# pushed commit. Git does not run hooks with -e: every failure is handled explicitly.
+
+# Read the commits as they are pushed: "git replace" could show others instead.
+export GIT_NO_REPLACE_OBJECTS=1
+
+work=''
+
+refuse() {
+  echo "$1: push blocked." >&2
+  exit 1
+}
+
+# Signals are ignored while cleaning up, so a second Ctrl+C leaves nothing behind.
+cleanup() {
+  trap '' HUP INT TERM
+  [ -z "$work" ] || rm -rf "$work"
+}
+
+trap cleanup EXIT
+trap 'refuse "Checks interrupted"' HUP INT TERM
+
+hooks_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd) || refuse "Hooks folder not found"
+for check in quality-checks security-checks; do
+  if [ ! -f "$hooks_dir/$check" ] || [ ! -x "$hooks_dir/$check" ]; then
+    refuse "$check is missing or not executable in $hooks_dir"
+  fi
+done
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/prepush-$$-XXXXXX") || refuse "Temporary folder not created"
+refs="$work/refs"
+# Git sends the pushed references only once: keep them for every check.
+cat >"$refs" || refuse "Pushed references not read"
+
+"$hooks_dir/quality-checks" "$@" <"$refs" || refuse "quality-checks failed"
+
+while read -r local_ref local_sha _remote_ref _remote_sha <&3; do
+  # An all-zero object name is a branch deletion.
+  case "$local_sha" in
+    *[!0]*) ;;
+    *) continue ;;
+  esac
+
+  commit=$(git rev-parse --verify --quiet "$local_sha^{commit}") || refuse "$local_ref is not a commit"
+  new_commit=$(git rev-list --max-count=1 "$commit" --not --remotes="$1") || refuse "New commits of $local_ref not listed"
+  [ -n "$new_commit" ] || continue
+
+  # The folder exists when another pushed reference points to the same commit.
+  copy="$work/$commit"
+  [ ! -d "$copy" ] || continue
+  mkdir "$copy" || refuse "Copy of $local_ref failed"
+  # A separate index leaves the working tree and the repository index untouched.
+  GIT_INDEX_FILE="$copy.index" git read-tree "$commit" || refuse "Copy of $local_ref failed"
+  GIT_INDEX_FILE="$copy.index" git checkout-index --all --prefix="$copy/" || refuse "Copy of $local_ref failed"
+
+  "$hooks_dir/security-checks" "$commit" "$copy" </dev/null || refuse "security-checks failed"
+done 3<"$refs"

@@ -1,0 +1,60 @@
+#!/bin/sh
+# Security checks of one commit: security-checks <commit> <folder>
+# <folder> holds the files of the commit. Tool settings and accepted findings are
+# read there, so an exception that is not committed does not count.
+# By hand, from the repository: .githooks/security-checks HEAD .
+# (this reads the exceptions on disk, committed or not).
+
+# Read the commits as they are pushed: "git replace" could show others instead.
+export GIT_NO_REPLACE_OBJECTS=1
+
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
+[ "$#" -eq 2 ] || fail "Usage: security-checks <commit> <folder>"
+[ -d "$2" ] || fail "Security checks failed: folder $2 not found."
+commit=$(git rev-parse --verify --quiet "$1^{commit}") || fail "Security checks failed: commit $1 not found."
+git_dir=$(git rev-parse --absolute-git-dir) || fail "Security checks failed: Git repository not found."
+
+echo "Scanning the history of $commit for secrets (gitleaks)..."
+command -v gitleaks >/dev/null 2>&1 || fail "Secret scan failed: gitleaks is not installed (brew install gitleaks)."
+[ "$(git rev-parse --is-shallow-repository)" = "false" ] ||
+  fail "Secret scan failed: gitleaks needs the whole history (git fetch --unshallow)."
+
+# Options of the "git log -p -U0" that gitleaks runs. They cancel the Git settings of
+# the machine that would hide a secret or change its path. The commit limits the scan
+# to its ancestors: by default gitleaks reads every branch, including those of the
+# other worktrees. No leading space: gitleaks would scan nothing, without an error.
+log_opts="--no-color --no-ext-diff --no-textconv --no-show-signature --src-prefix=a/ --dst-prefix=b/ --root $commit"
+
+(
+  CDPATH='' cd -- "$2" || exit 1
+  unset GIT_WORK_TREE GIT_INDEX_FILE GITLEAKS_CONFIG GITLEAKS_CONFIG_TOML
+  GIT_DIR=$git_dir
+  # Git messages in English: the filter below and gitleaks both read them.
+  LC_ALL=C
+  export GIT_DIR LC_ALL
+
+  # gitleaks reports "no leaks" when its git log fails, and stops reading at any
+  # message other than these rename warnings: run the same git log first.
+  # $log_opts is unquoted on purpose: one word per option, as gitleaks splits it.
+  git_errors=$(git log -p -U0 $log_opts 2>&1 >/dev/null)
+  git_status=$?
+  git_errors=$(printf '%s\n' "$git_errors" |
+    grep -v -e '^$' -e 'rename detection was skipped' -e 'you may want to set your diff.renameLimit')
+  if [ "$git_status" -ne 0 ] || [ -n "$git_errors" ]; then
+    printf '%s\n' "$git_errors" >&2
+    exit 3
+  fi
+
+  gitleaks git --log-opts="$log_opts" --redact --verbose --exit-code 2
+)
+status=$?
+case "$status" in
+  0) ;;
+  2) fail "Secret scan failed: gitleaks found a secret in the history of $commit. Revoke and remove it, or accept it with its reason (.gitleaksignore, file:rule:line, without the commit)." ;;
+  3) fail "Secret scan failed: gitleaks could not finish, git log cannot read the whole history of $commit (see the message above)." ;;
+  *) fail "Secret scan failed: gitleaks could not finish (exit code $status)." ;;
+esac
