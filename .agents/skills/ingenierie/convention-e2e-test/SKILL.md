@@ -15,7 +15,7 @@ Comment écrire un test e2e : un scénario Gherkin, des steps qui appellent des 
 
 ## Règles
 
-**Scénarios.** Gherkin en français (`# language: fr`). Les critères d'acceptation de l'issue deviennent les scénarios. Un fichier `.feature` par fonctionnalité et par issue (nominal ou erreur), rangé dans le dossier de sa famille.
+**Scénarios.** Gherkin en français (`# language: fr`). Les critères d'acceptation de l'issue deviennent les scénarios. Un fichier `.feature` par fonctionnalité et par issue (nominal ou erreur), rangé dans le dossier de sa famille. Un scénario a exactement un `Quand` (l'action testée) et un `Alors` (le résultat attendu), et le `Alors` suit directement le `Quand` : jamais de `Et` ni de `Mais` entre les deux. Les étapes qui mènent à l'action testée sont des préconditions, à écrire dans `Étant donné` et ses `Et que` ; les vérifications supplémentaires suivent le `Alors` avec `Et`. Un second `Quand` ou un second `Alors` signale un autre comportement, à écrire dans un autre scénario.
 
 **Steps.** Une phrase = une action ou une vérification d'un page object. Un step ne contient ni sélecteur ni logique métier. Un fichier de steps par page ou composant.
 
