@@ -60,7 +60,7 @@ pnpm add -D eslint-plugin-better-tailwindcss
   "test:ci": "vitest run --coverage",
   "security:audit": "pnpm audit --prod",
   "security:scan": "gitleaks detect --source . --redact -v",
-  "prepare": "husky"
+  "prepare": "[ ! -e .git ] || git config core.hooksPath .githooks || exit 0"
 }
 ```
 
@@ -99,11 +99,19 @@ test: {
 ## Hooks Git
 
 ```bash
-pnpm add -D husky lint-staged @commitlint/cli @commitlint/config-conventional
-pnpm exec husky init
+pnpm add -D lint-staged @commitlint/cli @commitlint/config-conventional
+mkdir -p .githooks
+cp <skill>/references/git-hooks/* .githooks/
+chmod +x .githooks/*
+pnpm run prepare
+git config core.hooksPath # doit afficher .githooks
 ```
 
-Puis remplacer le contenu de `.husky/` par les trois hooks de `git-hooks/`. Gitleaks se lance s'il est installé (`brew install gitleaks`). Le hook l'ignore sinon, et la CI le rattrape.
+Les hooks sont versionnés, avec leur droit d'exécution : Git ignore sans bloquer un hook qui ne l'a pas. Le script `prepare` règle `core.hooksPath` au premier `pnpm install` de chaque clone, et ne fait rien hors d'un dépôt Git (image Docker, archive). Le lancer à la main ici : `pnpm add` ne l'exécute pas. Ce réglage vaut pour tous les worktrees du clone : un worktree neuf a ses hooks sans `pnpm install`.
+
+Projet existant : retirer l'ancien gestionnaire de hooks (dépendance, dossier, script `prepare`). Un worktree resté sur une branche sans `.githooks/` n'a plus de hook tant qu'il n'a pas repris la branche par défaut.
+
+Gitleaks se lance s'il est installé (`brew install gitleaks`). Le hook l'ignore sinon, et la CI le rattrape.
 
 `package.json` :
 

@@ -14,7 +14,7 @@ Le pendant Rust de `convention-project-setup` : mêmes garde-fous, outils de l'�
 
 ## Instructions
 
-**Avant tout, le dépôt Git** : appliquer le paragraphe d'ouverture de `convention-project-setup` (questions à poser, `gh repo create`), mais créer le dépôt GitHub sans `--push` ni `HUSKY=0`, qui ne désactive pas les hooks posés par `core.hooksPath` : `gh repo create <nom> --private|--public --source . --remote origin`. Le tout premier push vers `main` les contourne avec `git -c core.hooksPath=/dev/null push -u origin main` ; ensuite, tout passe par une branche et une pull request.
+**Avant tout, le dépôt Git** : appliquer le paragraphe d'ouverture de `convention-project-setup` (questions à poser, `gh repo create` sans `--push`, premier push vers `main` avec les hooks coupés). Ensuite, tout passe par une branche et une pull request.
 
 1. **Toolchain.** Copier `references/cargo/rust-toolchain.toml` en épinglant la dernière version stable complète, donnée par `rustup check` (ou `rustup update stable` puis `rustc +stable --version`) : `rustc --version` affiche la toolchain active, celle déjà épinglée dans un projet existant, avec `rustfmt`, `clippy` et `llvm-tools`. `rust-version` du workspace la reprend. `Cargo.lock` est versionné, binaire comme bibliothèque, et chaque commande de CI ou de hook passe `--locked`.
 2. **Workspace.** Partir de `references/cargo/Cargo.toml` : membres sous `crates/`, métadonnées et lints partagés (`[workspace.lints]`), chaque crate déclarant `[lints] workspace = true` et héritant des métadonnées, dont `publish.workspace = true` : cargo-deny ne traite en crate privée (dépendances par chemin permises, licence propre non vérifiée) qu'une crate non publiée. Découpe en crates : `convention-project-structure`, partie Rust.
