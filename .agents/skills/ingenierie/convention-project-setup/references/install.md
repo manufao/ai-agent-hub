@@ -98,6 +98,10 @@ test: {
 
 ## Hooks Git
 
+**Projet existant : lire ce paragraphe avant de copier quoi que ce soit**, les commandes ci-dessous écrasent les fichiers du même nom. Reprendre dans `.githooks/` les contrôles propres au projet, puis retirer l'ancien gestionnaire de hooks (dépendance et dossier). Son script `prepare` est remplacé par celui de la section « Scripts », pas supprimé. Tout autre clone déjà installé doit relancer `pnpm install` après avoir récupéré ce changement. Un worktree resté sur une branche sans `.githooks/` n'a plus de hook tant qu'il n'a pas repris la branche par défaut. Dépôt privé qui a déjà un `.githooks/pre-push` et pas de `quality-checks` : le renommer (`git mv .githooks/pre-push .githooks/quality-checks`) au lieu de copier le modèle, pour garder ses contrôles propres, puis copier `references/private/git-hooks/*`. Si `quality-checks` existe déjà, ne rien renommer : `pre-push` est alors le point d'entrée, et mettre à jour seulement les deux fichiers privés. Contrôles repris d'un ancien gestionnaire de hooks : ceux du push vont dans `quality-checks`, jamais dans `pre-push`.
+
+Dépôt public :
+
 ```bash
 pnpm add -D lint-staged @commitlint/cli @commitlint/config-conventional
 mkdir -p .githooks
@@ -107,11 +111,40 @@ pnpm run prepare
 git config core.hooksPath # doit afficher .githooks
 ```
 
+Dépôt privé, ou projet pas encore publié sur GitHub (`gh repo view --json visibility --jq .visibility` ne renvoie pas `PUBLIC`) : le `pre-push` commun est copié sous le nom `quality-checks`, et deux fichiers s'y ajoutent.
+
+```bash
+pnpm add -D lint-staged @commitlint/cli @commitlint/config-conventional
+mkdir -p .githooks
+cp <skill>/references/git-hooks/commit-msg <skill>/references/git-hooks/pre-commit .githooks/
+cp <skill>/references/git-hooks/pre-push .githooks/quality-checks
+cp <skill>/references/private/git-hooks/* .githooks/
+chmod +x .githooks/*
+pnpm run prepare
+git config core.hooksPath # doit afficher .githooks
+```
+
 Les hooks sont versionnés, avec leur droit d'exécution : Git ignore sans bloquer un hook qui ne l'a pas. Le script `prepare` règle `core.hooksPath` au premier `pnpm install` de chaque clone, et ne fait rien hors d'un dépôt Git (image Docker, archive). Le lancer à la main ici : `pnpm add` ne l'exécute pas. Ce réglage vaut pour tous les worktrees du clone : un worktree neuf a ses hooks sans `pnpm install`.
 
-Projet existant : reprendre dans `.githooks/` les contrôles propres au projet, puis retirer l'ancien gestionnaire de hooks (dépendance et dossier). Son script `prepare` est remplacé par celui de la section « Scripts », pas supprimé. Tout autre clone déjà installé doit relancer `pnpm install` après avoir récupéré ce changement. Un worktree resté sur une branche sans `.githooks/` n'a plus de hook tant qu'il n'a pas repris la branche par défaut.
+Gitleaks s'installe avec `brew install gitleaks`. Dépôt public : le `pre-commit` l'ignore s'il manque, et la CI le rattrape. Dépôt privé : il est obligatoire, le push est refusé s'il manque ou ne peut pas terminer.
 
-Gitleaks se lance s'il est installé (`brew install gitleaks`). Le hook l'ignore sinon, et la CI le rattrape.
+### Contrôles d'un push sur un dépôt privé
+
+`pre-push` lance `quality-checks` sur les fichiers du disque, puis `security-checks` sur une copie exacte de chaque commit poussé. `security-checks` cherche les secrets dans tout l'historique de ce commit. Un fichier de contrôle manquant ou non exécutable, un outil en panne ou une interruption refuse le push. Une suppression de branche ne passe que par `quality-checks`.
+
+Juste après l'installation, lancer `.githooks/security-checks HEAD .` : sur un projet existant, un ancien secret bloquerait sinon le premier push. Lancé ainsi, il lit les exceptions du disque ; au push, seules les exceptions commitées comptent.
+
+Un vrai secret se révoque d'abord, toujours. Ensuite, deux façons d'accepter un constat, avec sa raison :
+
+- Faux secret : le commentaire `gitleaks:allow` sur sa ligne, la raison dans un commentaire juste au-dessus. Il ne vaut que pour les commits où la ligne porte déjà ce commentaire : si un commit plus ancien contient la ligne sans lui, réécrire ce commit avant de le pousser, ou utiliser `.gitleaksignore`.
+- Secret révoqué resté dans l'historique : une ligne `fichier:règle:ligne` dans `.gitleaksignore`, à la racine, sous un commentaire `#` qui donne la raison. Gitleaks affiche ces trois valeurs (`File`, `RuleID`, `Line`). Ne pas recopier l'empreinte `Fingerprint`, qui commence par le commit : la fusion en squash change ce commit, et l'exception ne vaudrait plus sur la branche par défaut. Si le secret apparaît à plusieurs lignes au fil des commits, inscrire chaque ligne signalée.
+
+```text
+# Jeton de test révoqué le 2026-12-30, retiré du code depuis
+src/config.ts:github-pat:12
+```
+
+Limite connue : le contenu d'un fichier marqué `-diff` n'est pas lu, dans `.gitattributes` comme dans les attributs Git propres au poste.
 
 `package.json` :
 
