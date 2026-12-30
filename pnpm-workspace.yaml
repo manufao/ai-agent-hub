@@ -20,7 +20,8 @@ overrides:
   postcss-selector-parser: '>=7.1.8'
   es-toolkit: '>=1.53.1'
   '@parcel/watcher': '>=2.6.0'
-  minimatch: '>=11.0.8'
+  minimatch: '>=11.0.12'
+  'js-yaml@4': '>=4.3.3 <5'
 
 # Supply chain: wait 7 days before installing a new release (like the
 # Dependabot cooldown), refuse a release whose publishing trust drops, and
