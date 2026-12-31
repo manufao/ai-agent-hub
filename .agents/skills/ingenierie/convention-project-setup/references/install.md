@@ -98,7 +98,7 @@ test: {
 
 ## Hooks Git
 
-**Projet existant : lire ce paragraphe avant de copier quoi que ce soit**, les commandes ci-dessous écrasent les fichiers du même nom. Reprendre dans `.githooks/` les contrôles propres au projet, puis retirer l'ancien gestionnaire de hooks (dépendance et dossier). Son script `prepare` est remplacé par celui de la section « Scripts », pas supprimé. Tout autre clone déjà installé doit relancer `pnpm install` après avoir récupéré ce changement. Un worktree resté sur une branche sans `.githooks/` n'a plus de hook tant qu'il n'a pas repris la branche par défaut. Dépôt privé qui a déjà un `.githooks/pre-push` et pas de `quality-checks` : le renommer (`git mv .githooks/pre-push .githooks/quality-checks`) au lieu de copier le modèle, pour garder ses contrôles propres, puis copier `references/private/git-hooks/*`. Si `quality-checks` existe déjà, ne rien renommer : `pre-push` est alors le point d'entrée, et mettre à jour seulement les deux fichiers privés. Contrôles repris d'un ancien gestionnaire de hooks : ceux du push vont dans `quality-checks`, jamais dans `pre-push`.
+**Projet existant : lire ce paragraphe avant de copier quoi que ce soit**, les commandes ci-dessous écrasent les fichiers du même nom. Reprendre dans `.githooks/` les contrôles propres au projet, puis retirer l'ancien gestionnaire de hooks (dépendance et dossier). Son script `prepare` est remplacé par celui de la section « Scripts », pas supprimé. Tout autre clone déjà installé doit relancer `pnpm install` après avoir récupéré ce changement. Un worktree resté sur une branche sans `.githooks/` n'a plus de hook tant qu'il n'a pas repris la branche par défaut. Dépôt privé qui a déjà un `.githooks/pre-push` et pas de `quality-checks` : le renommer (`git mv .githooks/pre-push .githooks/quality-checks`) au lieu de copier le modèle, pour garder ses contrôles propres, puis copier `references/private/git-hooks/*`. Si `quality-checks` existe déjà, ne rien renommer : `pre-push` est alors le point d'entrée, et mettre à jour seulement les deux fichiers privés. Contrôles repris d'un ancien gestionnaire de hooks : ceux du push vont dans `quality-checks`, jamais dans `pre-push`. Un dépôt privé déjà installé ne reçoit un nouveau contrôle que si les fichiers sont recopiés : copier ensemble `references/private/git-hooks/*` vers `.githooks/` et `security/compose.yaml` vers `security/`, puis les commiter. Sans `security/compose.yaml` dans le commit, le push est refusé. Une branche plus ancienne reprend d'abord la branche par défaut.
 
 Dépôt public :
 
@@ -111,7 +111,7 @@ pnpm run prepare
 git config core.hooksPath # doit afficher .githooks
 ```
 
-Dépôt privé, ou projet pas encore publié sur GitHub (`gh repo view --json visibility --jq .visibility` ne renvoie pas `PUBLIC`) : le `pre-push` commun est copié sous le nom `quality-checks`, et deux fichiers s'y ajoutent.
+Dépôt privé, ou projet pas encore publié sur GitHub (`gh repo view --json visibility --jq .visibility` ne renvoie pas `PUBLIC`) : le `pre-push` commun est copié sous le nom `quality-checks`, et deux fichiers s'y ajoutent, ainsi que `security/compose.yaml`, qui décrit Semgrep. Un projet Rust prend celui de `convention-rust-setup`.
 
 ```bash
 pnpm add -D lint-staged @commitlint/cli @commitlint/config-conventional
@@ -119,9 +119,12 @@ mkdir -p .githooks
 cp <skill>/references/git-hooks/commit-msg <skill>/references/git-hooks/pre-commit .githooks/
 cp <skill>/references/git-hooks/pre-push .githooks/quality-checks
 cp <skill>/references/private/git-hooks/* .githooks/
+mkdir -p security
+cp <skill>/references/security/compose.yaml security/
 chmod +x .githooks/*
 pnpm run prepare
 git config core.hooksPath # doit afficher .githooks
+docker compose -f security/compose.yaml pull # premier téléchargement, environ 450 Mo
 ```
 
 Les hooks sont versionnés, avec leur droit d'exécution : Git ignore sans bloquer un hook qui ne l'a pas. Le script `prepare` règle `core.hooksPath` au premier `pnpm install` de chaque clone, et ne fait rien hors d'un dépôt Git (image Docker, archive). Le lancer à la main ici : `pnpm add` ne l'exécute pas. Ce réglage vaut pour tous les worktrees du clone : un worktree neuf a ses hooks sans `pnpm install`.
@@ -130,11 +133,13 @@ Gitleaks s'installe avec `brew install gitleaks`. Dépôt public : le `pre-commi
 
 Dépôt privé avec un `pnpm-lock.yaml` : OSV-Scanner est obligatoire aussi, en version 2.7.1 au minimum (`brew install osv-scanner`, ou `brew upgrade osv-scanner`). Avec un `Cargo.lock`, c'est cargo-deny (`cargo install --locked cargo-deny`). Les deux ont besoin du réseau à chaque push.
 
+Dépôt privé : Docker Desktop doit être démarré à chaque push. Semgrep tourne dans un conteneur, sans rien à installer d'autre. Docker absent ou arrêté, image ou règles impossibles à télécharger : le push est refusé.
+
 ### Contrôles d'un push sur un dépôt privé
 
-`pre-push` lance `quality-checks` sur les fichiers du disque, puis `security-checks` sur une copie exacte de chaque commit poussé. `security-checks` cherche les secrets dans tout l'historique de ce commit, puis les failles connues de ses dépendances : OSV-Scanner si le commit contient un `pnpm-lock.yaml`, cargo-deny pour chaque `Cargo.lock`, sous-dossiers compris. Un commit sans aucun de ces fichiers est refusé. Un fichier de contrôle manquant ou non exécutable, un outil en panne ou une interruption refuse le push. Une suppression de branche ne passe que par `quality-checks`.
+`pre-push` lance `quality-checks` sur les fichiers du disque, puis `security-checks` sur une copie exacte de chaque commit poussé. `security-checks` cherche les secrets dans tout l'historique de ce commit, puis les failles connues de ses dépendances : OSV-Scanner si le commit contient un `pnpm-lock.yaml`, cargo-deny pour chaque `Cargo.lock`, sous-dossiers compris. Un commit sans aucun de ces fichiers est refusé. Semgrep, dernier contrôle, analyse enfin le code de la copie. Chaque passage a son propre conteneur, sans port ni nom fixe : les pushs simultanés sont indépendants, et un conteneur laissé par une interruption est supprimé au passage suivant, sans toucher aux autres. Un fichier de contrôle manquant ou non exécutable, un outil en panne ou une interruption refuse le push. Une suppression de branche ne passe que par `quality-checks`.
 
-Juste après l'installation, une fois le fichier de verrouillage commité, lancer `.githooks/security-checks HEAD .` : sur un projet existant, un ancien secret ou une dépendance vulnérable bloquerait sinon le premier push. Lancé ainsi, il lit les fichiers de verrouillage et les exceptions du disque ; au push, seuls ceux du commit comptent.
+Juste après l'installation, une fois le fichier de verrouillage commité, lancer `.githooks/security-checks HEAD .` : sur un projet existant, un ancien secret, une dépendance vulnérable ou une faille du code bloquerait sinon le premier push. Ce lancement télécharge aussi l'image Semgrep si besoin. Lancé ainsi, il lit les fichiers de verrouillage, le code et les exceptions du disque ; au push, seuls ceux du commit comptent.
 
 Un vrai secret se révoque d'abord, toujours. Ensuite, deux façons d'accepter un secret, avec sa raison :
 
@@ -169,7 +174,24 @@ ignore = [
 ]
 ```
 
-Projet avec un `pnpm-lock.yaml` et un `Cargo.lock` : OSV-Scanner lit aussi le `Cargo.lock`. Une faille Rust acceptée s'inscrit alors dans `deny.toml` et dans un `osv-scanner.toml` à côté du `Cargo.lock`.
+Une faille du code signalée par Semgrep se corrige d'abord. Sinon, l'accepter avec `nosemgrep: <règle>` juste au-dessus de la ligne, avec le nom complet affiché par Semgrep, et la raison dans un commentaire séparé, au-dessus. Plusieurs règles : séparées par des virgules. Jamais `nosemgrep` seul, qui accepterait toutes les règles.
+
+```ts
+// Valeur comparée à une liste fermée avant cet appel
+// nosemgrep: javascript.lang.security.detect-eval-with-expression.detect-eval-with-expression
+eval(location.hash);
+```
+
+Limites connues de Semgrep :
+
+- Il ignore par défaut `test/`, `tests/`, `vendor/`, `build/` et `dist/`. Un `.semgrepignore` à la racine remplace toute la liste par défaut : la recopier avant de la réduire.
+- Il ignore, sans refuser, les fichiers de plus de 1 000 000 octets.
+- Un fichier qu'il ne sait pas lire en entier donne un avertissement, pas un refus.
+- Dans une fonction de plusieurs centaines de lignes, il peut manquer une faille sans le signaler.
+- Un gros fichier généré peut allonger l'analyse de plusieurs minutes. Au-delà de 10 minutes, le push est refusé. Exclure ce fichier dans `.semgrepignore`, avec la raison en commentaire (`#`) au-dessus.
+- Une nouvelle règle du registre peut refuser un push sans changement de code.
+
+Projet avec un `pnpm-lock.yaml` et un `Cargo.lock` : OSV-Scanner lit aussi le `Cargo.lock`. Une faille Rust acceptée s'inscrit alors dans `deny.toml` et dans un `osv-scanner.toml` à côté du `Cargo.lock`. Semgrep : prendre le `security/compose.yaml` de ce skill et y ajouter `--config=p/rust`, sinon le code Rust n'est pas analysé avec ses règles, sans aucun message. Remettre cet ajout chaque fois que le fichier est recopié.
 
 Ne pas lister un fichier de verrouillage commité dans `.gitignore` : OSV-Scanner ne le lirait pas, et le push serait refusé.
 
