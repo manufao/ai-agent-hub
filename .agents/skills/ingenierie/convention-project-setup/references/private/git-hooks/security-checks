@@ -3,7 +3,7 @@
 # <folder> holds the files of the commit. Tool settings and accepted findings are
 # read there, so an exception that is not committed does not count.
 # By hand, from the repository: .githooks/security-checks HEAD .
-# (this reads the lockfiles and the exceptions on disk, committed or not).
+# (this reads the lockfiles, the code and the exceptions on disk, committed or not).
 
 # Read the commits as they are pushed: "git replace" could show others instead.
 export GIT_NO_REPLACE_OBJECTS=1
@@ -162,3 +162,66 @@ EOF
     *) fail "Dependency scan failed: cargo-deny could not finish (see the message above)." ;;
   esac
 fi
+
+echo "Scanning the code of $commit for vulnerabilities (Semgrep, in Docker)..."
+command -v docker >/dev/null 2>&1 ||
+  fail "Code scan failed: Docker, needed by Semgrep, is not installed (Docker Desktop)."
+docker version --format '{{.Server.Version}}' >/dev/null 2>&1 ||
+  fail "Code scan failed: Docker, needed by Semgrep, is not running (start Docker Desktop)."
+docker compose version >/dev/null 2>&1 ||
+  fail "Code scan failed: Docker Compose, needed by Semgrep, is not installed."
+[ -f "$folder/security/compose.yaml" ] ||
+  fail "Code scan failed: security/compose.yaml, which describes Semgrep, is missing. Copy it from the setup skill and commit it."
+
+# Compose must only read the file given below, never the settings of the machine or
+# the compose.yaml and .env of the current folder.
+unset COMPOSE_FILE COMPOSE_ENV_FILES COMPOSE_PROJECT_NAME COMPOSE_PROFILES
+COMPOSE_DISABLE_ENV_FILE=1
+COMPOSE_MENU=0
+export COMPOSE_DISABLE_ENV_FILE COMPOSE_MENU
+cd / || fail "Code scan failed: Semgrep not started, folder / not readable."
+
+# Remove what an interrupted run left: only projects named by this script whose process
+# is gone. ps also sees the processes of other users, unlike "kill -0". A failure here
+# never blocks: the leftover does not get in the way of this run.
+if ps -p "$$" >/dev/null 2>&1; then
+  for old_project in $(docker ps --all --filter label=com.docker.compose.project \
+    --format '{{.Label "com.docker.compose.project"}}' |
+    grep -E '^prepush-[0-9]+-[0-9a-f]{12}$' | sort -u); do
+    old_pid=${old_project#prepush-}
+    old_pid=${old_pid%%-*}
+    ps -p "$old_pid" >/dev/null 2>&1 ||
+      docker compose -p "$old_project" down --timeout 1 >/dev/null 2>&1 || :
+  done
+fi
+
+# Lowercase only: Compose refuses capitals in a project name.
+suffix=$(od -An -N6 -tx1 /dev/urandom | tr -d ' \n')
+[ "${#suffix}" -eq 12 ] || fail "Code scan failed: Semgrep not started, no unique name."
+project="prepush-$$-$suffix"
+
+# Signals are ignored while cleaning up, so a second Ctrl+C leaves nothing behind.
+cleanup() {
+  trap '' HUP INT TERM
+  docker compose -p "$project" down --timeout 1 >/dev/null 2>&1
+}
+trap cleanup EXIT
+trap 'fail "Code scan failed: Semgrep was interrupted."' HUP INT TERM
+
+docker compose -p "$project" -f "$folder/security/compose.yaml" \
+  up --exit-code-from semgrep --no-log-prefix --no-color semgrep </dev/null
+status=$?
+# Compose also returns 0 when it is interrupted: only the container tells whether
+# Semgrep went to the end.
+if [ "$status" -eq 0 ]; then
+  container=$(docker ps --all --quiet --filter "label=com.docker.compose.project=$project" \
+    --filter label=com.docker.compose.service=semgrep)
+  state=$(docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' "$container" 2>/dev/null)
+  [ "$state" = "exited 0" ] || fail "Code scan failed: Semgrep did not finish."
+fi
+case "$status" in
+  0) ;;
+  10) fail "Code scan failed: Semgrep found a vulnerability. Fix it, or accept it with its reason (nosemgrep: <rule>, on the line above)." ;;
+  1) fail "Code scan failed: Docker could not start Semgrep (see the message above)." ;;
+  *) fail "Code scan failed: Semgrep could not finish (exit code $status, see the message above)." ;;
+esac

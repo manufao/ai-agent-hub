@@ -1,0 +1,51 @@
+# Code scan of a private repository, run by .githooks/security-checks before each push.
+# The parent folder is scanned, read-only: a copy of the pushed commit.
+# No published port and no container name: several pushes can run at the same time.
+services:
+  semgrep:
+    image: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
+    init: true
+    # The default bridge: no network to create, nor to leave behind.
+    network_mode: bridge
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 1s
+    tmpfs:
+      - /tmp
+    environment:
+      HOME: /tmp
+      # Run by hand, /src is a repository that belongs to another user.
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /src
+    working_dir: /src
+    volumes:
+      - type: bind
+        source: ..
+        target: /src
+        read_only: true
+        bind:
+          create_host_path: false
+    # Exit codes: 0 no finding, 10 finding, anything else a failure. Semgrep returns 1
+    # for a finding, but Compose uses 1 for its own errors.
+    # 600 seconds at most, so that an abandoned container stops on its own.
+    # --timeout 0: by default Semgrep drops a rule after 5 seconds on a file and still
+    # returns 0. Only the limit above applies, and reaching it refuses the push.
+    # --jobs 4: Semgrep also stops following the data of a function after 0.2 seconds, and
+    # says nothing. With one process per CPU, simultaneous pushes slow each other down
+    # enough to lose findings that way.
+    command:
+      - /bin/sh
+      - -c
+      - |
+        if [ ! -f security/compose.yaml ]; then
+          echo "The folder to scan is empty." >&2
+          exit 20
+        fi
+        timeout -k 10 600 semgrep scan --error --metrics=off --disable-version-check --timeout 0 --jobs 4 \
+          --config=p/security-audit --config=p/owasp-top-ten \
+          --config=p/typescript --config=p/react .
+        status=$$?
+        [ "$$status" -ne 1 ] || status=10
+        exit "$$status"
