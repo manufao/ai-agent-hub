@@ -6,6 +6,9 @@ all-features = true
 [advisories]
 # Every RustSec advisory fails, yanked crates included.
 yanked = "deny"
+# Accepted advisories, each with its reason. Also read, from the pushed commit, by the
+# security-checks hook of a private repository:
+# { id = "RUSTSEC-0000-0000", reason = "why it does not affect us" }
 ignore = []
 
 [licenses]

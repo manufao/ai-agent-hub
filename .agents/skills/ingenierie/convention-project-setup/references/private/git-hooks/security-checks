@@ -3,7 +3,7 @@
 # <folder> holds the files of the commit. Tool settings and accepted findings are
 # read there, so an exception that is not committed does not count.
 # By hand, from the repository: .githooks/security-checks HEAD .
-# (this reads the exceptions on disk, committed or not).
+# (this reads the lockfiles and the exceptions on disk, committed or not).
 
 # Read the commits as they are pushed: "git replace" could show others instead.
 export GIT_NO_REPLACE_OBJECTS=1
@@ -58,3 +58,107 @@ case "$status" in
   3) fail "Secret scan failed: gitleaks could not finish, git log cannot read the whole history of $commit (see the message above)." ;;
   *) fail "Secret scan failed: gitleaks could not finish (exit code $status)." ;;
 esac
+
+# The lockfiles are listed from the commit: one that was left out of it is not checked.
+# Git quotes unusual paths, hence the optional final quote: such a file is then not
+# found in the folder, and the push is refused instead of skipping it.
+files=$(git -c core.quotePath=false ls-tree -r --full-tree --name-only "$commit") ||
+  fail "Dependency scan failed: the files of $commit cannot be listed."
+node_locks=$(printf '%s\n' "$files" | grep -E '(^|/)pnpm-lock\.yaml"?$')
+rust_locks=$(printf '%s\n' "$files" | grep -E '(^|/)Cargo\.lock"?$')
+[ -n "$node_locks$rust_locks" ] ||
+  fail "Dependency scan failed: no lockfile in $commit. Commit pnpm-lock.yaml or Cargo.lock."
+
+folder=$(CDPATH='' cd -- "$2" && pwd) || fail "Dependency scan failed: folder $2 not readable."
+# A hook receives GIT_DIR and similar variables: cargo-deny runs git on its own
+# advisory database and must not see them.
+git_variables=$(git rev-parse --local-env-vars) || fail "Dependency scan failed: Git variables not listed."
+
+if [ -n "$node_locks" ]; then
+  echo "Checking pnpm dependencies for known vulnerabilities (osv-scanner)..."
+  command -v osv-scanner >/dev/null 2>&1 ||
+    fail "Dependency scan failed: osv-scanner is not installed (brew install osv-scanner)."
+  version=$(osv-scanner --version 2>&1 | sed -n 's/^osv-scanner version: v\{0,1\}//p')
+  [ -n "$version" ] || fail "Dependency scan failed: osv-scanner does not start."
+  # effectiveUntil, the expiry date of an exception, needs 2.7.1.
+  printf '%s\n' "$version" |
+    awk -F. '{ v = ($1 * 1000 + $2) * 1000 + $3; exit !(v >= 2007001) }' ||
+    fail "Dependency scan failed: osv-scanner $version is too old, 2.7.1 or later is needed (brew upgrade osv-scanner)."
+
+  (
+    cd -- "$folder" || exit 3
+    unset $git_variables
+    # --recursive only skips a lockfile that is ignored by a .gitignore, or empty.
+    # Naming each one makes osv-scanner fail when it did not read it.
+    set --
+    while IFS= read -r lock; do
+      if ! grep -q '^lockfileVersion:' "./$lock"; then
+        echo "$lock is missing, empty or not a pnpm lockfile." >&2
+        exit 3
+      fi
+      set -- "$@" --lockfile "./$lock"
+    done <<EOF
+$node_locks
+EOF
+    osv-scanner scan source --recursive "$@" .
+  )
+  status=$?
+  case "$status" in
+    0) ;;
+    1) fail "Dependency scan failed: osv-scanner found a known vulnerability. Update the dependency, or accept it with its reason (osv-scanner.toml, next to the lockfile)." ;;
+    *) fail "Dependency scan failed: osv-scanner could not finish (exit code $status, see the message above)." ;;
+  esac
+fi
+
+# Prints the cargo-deny settings that apply to a folder of the commit: the nearest ones,
+# up to the root. cargo-deny alone would go on above it, into the files of the machine.
+deny_config() {
+  dir=$1
+  while :; do
+    for name in deny.toml .deny.toml .cargo/deny.toml .config/deny.toml; do
+      if [ -f "$folder/$dir/$name" ]; then
+        printf '%s\n' "$folder/$dir/$name"
+        return
+      fi
+    done
+    [ "$dir" != . ] || break
+    dir=$(dirname -- "$dir")
+  done
+  # Empty settings: the defaults of cargo-deny.
+  echo /dev/null
+}
+
+if [ -n "$rust_locks" ]; then
+  echo "Checking Cargo dependencies for known vulnerabilities (cargo-deny)..."
+  (
+    cd -- "$folder" || exit 3
+    unset $git_variables
+    cargo deny --version >/dev/null || exit 4
+    while IFS= read -r lock; do
+      echo "$lock"
+      lock_dir=$(dirname -- "$lock")
+      config=$(deny_config "$lock_dir")
+      # --workspace: with a [package] in the root Cargo.toml, cargo-deny would skip the
+      # members that the root crate does not depend on.
+      # --all-features: optional dependencies are checked too.
+      # Exit code 1 means a finding as well as a failure: only the summary tells them apart.
+      summary=$(cd -- "./$lock_dir" && cargo deny --workspace --all-features --color never --config "$config" --locked check advisories </dev/null)
+      status=$?
+      printf '%s\n' "$summary"
+      case "$status:$summary" in
+        0:*"advisories ok"*) ;;
+        *"advisories FAILED"*) exit 1 ;;
+        *) exit 3 ;;
+      esac
+    done <<EOF
+$rust_locks
+EOF
+  )
+  status=$?
+  case "$status" in
+    0) ;;
+    1) fail "Dependency scan failed: cargo-deny found an advisory. Update the crate, or accept it with its reason (deny.toml, ignore in [advisories])." ;;
+    4) fail "Dependency scan failed: cargo-deny is not installed or does not start (cargo install --locked cargo-deny)." ;;
+    *) fail "Dependency scan failed: cargo-deny could not finish (see the message above)." ;;
+  esac
+fi
