@@ -43,7 +43,7 @@ jobs:
   dependency-scan:
     name: Dependency Scanning (OSV-Scanner)
     # Dependabot does not go through the local hooks. Its pull requests are recognized
-    # by their author: github.actor changes when someone else pushes or reruns.
+    # by their author: github.actor changes when someone else pushes.
     if: github.event_name != 'pull_request' || github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:

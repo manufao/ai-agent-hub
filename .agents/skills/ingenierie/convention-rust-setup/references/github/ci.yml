@@ -42,8 +42,10 @@ jobs:
       - name: Lint
         run: cargo lint
 
+      # --workspace: with a [package] in the root Cargo.toml, cargo-deny would skip the
+      # members the root crate does not use.
       - name: Dependency rules
-        run: cargo deny --locked check bans licenses sources
+        run: cargo deny --workspace --all-features --locked check bans licenses sources
 
       # Remove Test and Doctests while no library has code yet (and say so):
       # cargo cov fails without coverage data.
