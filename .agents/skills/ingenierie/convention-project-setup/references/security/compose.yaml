@@ -46,11 +46,16 @@ services:
           exit 20
         fi
         timeout -k 10 600 semgrep scan --error --metrics=off --disable-version-check --timeout 0 --jobs 4 \
-          $${SARIF_OUTPUT:+"--sarif-output=$$SARIF_OUTPUT"} \
+          $${SARIF_OUTPUT:+--sarif-output=/tmp/semgrep.sarif} \
           --config=p/security-audit --config=p/owasp-top-ten \
           --config=p/typescript --config=p/react .
         status=$$?
         [ "$$status" -ne 1 ] || status=10
+        # A failed scan can still write an empty report, and uploading it would close every
+        # alert of the Security tab: only the report of a finished scan leaves the container.
+        if [ -n "$${SARIF_OUTPUT:-}" ] && { [ "$$status" -eq 0 ] || [ "$$status" -eq 10 ]; }; then
+          cp /tmp/semgrep.sarif "$$SARIF_OUTPUT" || status=21
+        fi
         exit "$$status"
   # Same scan for GitHub Actions, plus a SARIF report. The workflow creates the folder
   # first: one created by Docker would belong to root. The profile keeps this service

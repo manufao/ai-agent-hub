@@ -202,9 +202,11 @@ cp <skill>/references/security/compose.yaml security/
 Un constat non accepté met le contrôle « SAST (Semgrep) » en échec. Sur un dépôt public, c'est aussi le cas sur une pull request, sans empêcher la fusion par lui-même : ce contrôle n'est pas requis. Pour lancer la même analyse sur le poste, Docker démarré :
 
 ```bash
-docker compose -f security/compose.yaml up --exit-code-from semgrep semgrep
-docker compose -f security/compose.yaml down
+docker compose -p semgrep-<projet> -f security/compose.yaml up --exit-code-from semgrep semgrep
+docker compose -p semgrep-<projet> -f security/compose.yaml down
 ```
+
+`<projet>` en minuscules, et différent pour chaque worktree : sous le même nom, deux analyses simultanées s'arrêteraient l'une l'autre.
 
 La première commande renvoie 0 sans constat, 10 pour un constat, un autre code pour une panne.
 
