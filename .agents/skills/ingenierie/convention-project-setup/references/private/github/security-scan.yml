@@ -62,17 +62,17 @@ jobs:
     name: SAST (Semgrep)
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    container:
-      image: semgrep/semgrep:latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # Image, rules and options live in security/compose.yaml, shared with the pre-push
+      # hook. Exit code 10: a finding that is not accepted. Any other one: a failure.
       - name: Run Semgrep scan
         run: |
-          semgrep scan --config="p/security-audit" --config="p/owasp-top-ten" --config="p/typescript" --config="p/react" --text || true
-          echo "-------------------------------------------------------"
-          semgrep scan --sarif --output=semgrep.sarif --config="p/security-audit" --config="p/owasp-top-ten" --config="p/typescript" --config="p/react"
+          mkdir -p semgrep-report
+          docker compose -f security/compose.yaml up --quiet-pull --no-log-prefix --no-color \
+            --exit-code-from semgrep-report semgrep-report
 
       # The Security tab of a private repository needs GitHub Code Security (paid):
       # the findings are kept as a short-lived artifact instead.
@@ -81,7 +81,7 @@ jobs:
         if: always()
         with:
           name: semgrep-results-${{ github.sha }}
-          path: semgrep.sarif
+          path: semgrep-report/semgrep.sarif
           retention-days: 3
 
   zap-scan:

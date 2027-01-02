@@ -98,7 +98,7 @@ test: {
 
 ## Hooks Git
 
-**Projet existant : lire ce paragraphe avant de copier quoi que ce soit**, les commandes ci-dessous écrasent les fichiers du même nom. Reprendre dans `.githooks/` les contrôles propres au projet, puis retirer l'ancien gestionnaire de hooks (dépendance et dossier). Son script `prepare` est remplacé par celui de la section « Scripts », pas supprimé. Tout autre clone déjà installé doit relancer `pnpm install` après avoir récupéré ce changement. Un worktree resté sur une branche sans `.githooks/` n'a plus de hook tant qu'il n'a pas repris la branche par défaut. Dépôt privé qui a déjà un `.githooks/pre-push` et pas de `quality-checks` : le renommer (`git mv .githooks/pre-push .githooks/quality-checks`) au lieu de copier le modèle, pour garder ses contrôles propres, puis copier `references/private/git-hooks/*`. Si `quality-checks` existe déjà, ne rien renommer : `pre-push` est alors le point d'entrée, et mettre à jour seulement les deux fichiers privés. Contrôles repris d'un ancien gestionnaire de hooks : ceux du push vont dans `quality-checks`, jamais dans `pre-push`. Un dépôt privé déjà installé ne reçoit un nouveau contrôle que si les fichiers sont recopiés : copier ensemble `references/private/git-hooks/*` vers `.githooks/` et `security/compose.yaml` vers `security/`, puis les commiter. Sans `security/compose.yaml` dans le commit, le push est refusé. Une branche plus ancienne reprend d'abord la branche par défaut.
+**Projet existant : lire ce paragraphe avant de copier quoi que ce soit**, les commandes ci-dessous écrasent les fichiers du même nom. Reprendre dans `.githooks/` les contrôles propres au projet, puis retirer l'ancien gestionnaire de hooks (dépendance et dossier). Son script `prepare` est remplacé par celui de la section « Scripts », pas supprimé. Tout autre clone déjà installé doit relancer `pnpm install` après avoir récupéré ce changement. Un worktree resté sur une branche sans `.githooks/` n'a plus de hook tant qu'il n'a pas repris la branche par défaut. Dépôt privé qui a déjà un `.githooks/pre-push` et pas de `quality-checks` : le renommer (`git mv .githooks/pre-push .githooks/quality-checks`) au lieu de copier le modèle, pour garder ses contrôles propres, puis copier `references/private/git-hooks/*`. Si `quality-checks` existe déjà, ne rien renommer : `pre-push` est alors le point d'entrée, et mettre à jour seulement les deux fichiers privés. Contrôles repris d'un ancien gestionnaire de hooks : ceux du push vont dans `quality-checks`, jamais dans `pre-push`. Un dépôt privé déjà installé ne reçoit un nouveau contrôle que si les fichiers sont recopiés : copier ensemble `references/private/git-hooks/*` vers `.githooks/` et `security/compose.yaml` vers `security/`, puis les commiter, en y remettant les règles Semgrep propres au projet. Sans `security/compose.yaml` dans le commit, le push est refusé. Une branche plus ancienne reprend d'abord la branche par défaut.
 
 Dépôt public :
 
@@ -174,24 +174,7 @@ ignore = [
 ]
 ```
 
-Une faille du code signalée par Semgrep se corrige d'abord. Sinon, l'accepter avec `nosemgrep: <règle>` juste au-dessus de la ligne, avec le nom complet affiché par Semgrep, et la raison dans un commentaire séparé, au-dessus. Plusieurs règles : séparées par des virgules. Jamais `nosemgrep` seul, qui accepterait toutes les règles.
-
-```ts
-// Valeur comparée à une liste fermée avant cet appel
-// nosemgrep: javascript.lang.security.detect-eval-with-expression.detect-eval-with-expression
-eval(location.hash);
-```
-
-Limites connues de Semgrep :
-
-- Il ignore par défaut `test/`, `tests/`, `vendor/`, `build/` et `dist/`. Un `.semgrepignore` à la racine remplace toute la liste par défaut : la recopier avant de la réduire.
-- Il ignore, sans refuser, les fichiers de plus de 1 000 000 octets.
-- Un fichier qu'il ne sait pas lire en entier donne un avertissement, pas un refus.
-- Dans une fonction de plusieurs centaines de lignes, il peut manquer une faille sans le signaler.
-- Un gros fichier généré peut allonger l'analyse de plusieurs minutes. Au-delà de 10 minutes, le push est refusé. Exclure ce fichier dans `.semgrepignore`, avec la raison en commentaire (`#`) au-dessus.
-- Une nouvelle règle du registre peut refuser un push sans changement de code.
-
-Projet avec un `pnpm-lock.yaml` et un `Cargo.lock` : OSV-Scanner lit aussi le `Cargo.lock`. Une faille Rust acceptée s'inscrit alors dans `deny.toml` et dans un `osv-scanner.toml` à côté du `Cargo.lock`. Semgrep : prendre le `security/compose.yaml` de ce skill et y ajouter `--config=p/rust`, sinon le code Rust n'est pas analysé avec ses règles, sans aucun message. Remettre cet ajout chaque fois que le fichier est recopié.
+Projet avec un `pnpm-lock.yaml` et un `Cargo.lock` : OSV-Scanner lit aussi le `Cargo.lock`. Une faille Rust acceptée s'inscrit alors dans `deny.toml` et dans un `osv-scanner.toml` à côté du `Cargo.lock`.
 
 Ne pas lister un fichier de verrouillage commité dans `.gitignore` : OSV-Scanner ne le lirait pas, et le push serait refusé.
 
@@ -207,6 +190,53 @@ Ne pas lister un fichier de verrouillage commité dans `.gitignore` : OSV-Scanne
 }
 ```
 
+## Semgrep
+
+`security/compose.yaml` décrit Semgrep une seule fois : image, règles et options. Le copier dans tous les dépôts, publics compris. Le hook d'un dépôt privé et `security-scan.yml` le lisent tous les deux : un constat accepté l'est donc partout, sur le poste, sur les pull requests, après une fusion et au scan hebdomadaire.
+
+```bash
+mkdir -p security
+cp <skill>/references/security/compose.yaml security/
+```
+
+Un constat non accepté met le contrôle « SAST (Semgrep) » en échec. Sur un dépôt public, c'est aussi le cas sur une pull request, sans empêcher la fusion par lui-même : ce contrôle n'est pas requis. Pour lancer la même analyse sur le poste, Docker démarré :
+
+```bash
+docker compose -f security/compose.yaml up --exit-code-from semgrep semgrep
+docker compose -f security/compose.yaml down
+```
+
+La première commande renvoie 0 sans constat, 10 pour un constat, un autre code pour une panne.
+
+Une faille du code signalée par Semgrep se corrige d'abord. Sinon, l'accepter avec `nosemgrep: <règle>` juste au-dessus de la ligne, avec le nom complet affiché par Semgrep, et la raison dans un commentaire séparé, au-dessus. Plusieurs règles : séparées par des virgules. Jamais `nosemgrep` seul, qui accepterait toutes les règles.
+
+```ts
+// Valeur comparée à une liste fermée avant cet appel
+// nosemgrep: javascript.lang.security.detect-eval-with-expression.detect-eval-with-expression
+eval(location.hash);
+```
+
+Dépôt public : un constat accepté est retiré du rapport envoyé à l'onglet Security, car GitHub ouvrirait une alerte pour lui. Dépôt privé : il reste dans l'artefact, marqué comme accepté.
+
+Limites connues de Semgrep :
+
+- Il ignore par défaut `test/`, `tests/`, `vendor/`, `build/` et `dist/`. Un `.semgrepignore` à la racine remplace toute la liste par défaut : la recopier avant de la réduire.
+- Il ignore, sans refuser, les fichiers de plus de 1 000 000 octets.
+- Un fichier qu'il ne sait pas lire en entier donne un avertissement, pas un refus.
+- Dans une fonction de plusieurs centaines de lignes, il peut manquer une faille sans le signaler.
+- Un gros fichier généré peut allonger l'analyse de plusieurs minutes. Au-delà de 10 minutes, le contrôle échoue et le push d'un dépôt privé est refusé. Exclure ce fichier dans `.semgrepignore`, avec la raison en commentaire (`#`) au-dessus.
+- Une nouvelle règle du registre peut faire échouer le contrôle, ou refuser un push, sans changement de code.
+
+Projet avec un `pnpm-lock.yaml` et un `Cargo.lock` : prendre le `security/compose.yaml` de ce skill et y ajouter `--config=p/rust`, sinon le code Rust n'est pas analysé avec ses règles, sans aucun message, ni sur le poste ni dans la CI. Remettre cet ajout chaque fois que le fichier est recopié.
+
+**Projet existant, public ou privé** : des constats déjà présents mettront le contrôle en échec, alors qu'ils ne le faisaient pas avant. Prévenir l'utilisateur, puis :
+
+1. Copier ensemble `security/compose.yaml` et `security-scan.yml`. Avec un ancien `compose.yaml`, le job échoue sur un service introuvable (`semgrep-report`).
+2. Garder les règles propres au projet : celles de l'ancien workflow (`--config`, `--exclude`) passent dans la commande de `security/compose.yaml`, et nulle part ailleurs.
+3. Épingler chaque `uses:` sur un SHA (étape 9 du skill).
+4. Lancer l'analyse sur le poste avec les commandes ci-dessus. Sans Docker, lire le journal du contrôle « SAST (Semgrep) » sur la pull request (dépôt public).
+5. Corriger chaque constat, ou l'accepter avec sa raison, dans la même pull request que le nouveau workflow.
+
 ## CI d'un dépôt privé
 
 Dépôt privé Node, ou projet Node pas encore publié sur GitHub (même test que pour les hooks) : `ci.yml` est commun, `security-scan.yml` vient de la variante privée. Projet Rust : étape 9 de `convention-rust-setup`.
@@ -217,13 +247,15 @@ cp <skill>/references/github/ci.yml .github/workflows/
 cp <skill>/references/private/github/security-scan.yml .github/workflows/
 ```
 
+`security/compose.yaml`, copié avec les hooks, doit être commité : le workflow le lit.
+
 Épingler ensuite chaque `uses:` sur un SHA (étape 9 du skill), avant de pousser : `security-checks` refuse une action qui reste sur un tag. Adapter la commande qui démarre l'application pour ZAP.
 
 Ce qui tourne sur GitHub :
 
 - Pull request ordinaire : « Lint, types and build » seulement. Les scans y apparaissent ignorés, sans consommer de minutes : le poste les a faits avant le push, sauf ZAP.
 - Pull request ouverte par Dependabot, qui ne passe pas par le poste : l'analyse des dépendances en plus. Une faille met ce contrôle en échec sans empêcher la fusion.
-- Après une fusion, chaque semaine et à la demande : secrets, dépendances, Semgrep et ZAP.
+- Après une fusion, chaque semaine et à la demande : secrets, dépendances, Semgrep et ZAP. Un constat de Semgrep non accepté met son contrôle en échec (section « Semgrep »).
 
 L'onglet Security d'un dépôt privé demande l'offre payante GitHub Code Security : les rapports de Semgrep et de ZAP sont des artefacts gardés 3 jours, et celui des dépendances se lit dans le journal du job.
 
@@ -246,4 +278,4 @@ L'onglet Security d'un dépôt privé demande l'offre payante GitHub Code Securi
    ```
 
    Adapter ces noms si le projet a renommé ses jobs. Un job supprimé mais encore requis resterait en attente et bloquerait toute fusion : c'est pourquoi le ruleset passe avant le workflow.
-3. Remplacer `security-scan.yml` par la variante, en reprenant les réglages propres au projet : branches, commande de démarrage et port pour ZAP, règles Semgrep, jobs ajoutés, SHA déjà épinglés. Un scan ajouté par le projet reçoit la même condition que les autres (`if: github.event_name != 'pull_request'`). Relire le diff avant de commiter.
+3. Remplacer `security-scan.yml` par la variante, en reprenant les réglages propres au projet : branches, commande de démarrage et port pour ZAP, jobs ajoutés, SHA déjà épinglés. Un scan ajouté par le projet reçoit la même condition que les autres (`if: github.event_name != 'pull_request'`). Recopier `security/compose.yaml` en même temps et y mettre les règles Semgrep du projet (section « Semgrep », « Projet existant »). Relire le diff avant de commiter.
