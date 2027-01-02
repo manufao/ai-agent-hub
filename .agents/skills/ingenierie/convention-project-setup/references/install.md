@@ -226,6 +226,7 @@ Limites connues de Semgrep :
 - Il ignore, sans refuser, les fichiers de plus de 1 000 000 octets.
 - Un fichier qu'il ne sait pas lire en entier donne un avertissement, pas un refus.
 - Dans une fonction de plusieurs centaines de lignes, il peut manquer une faille sans le signaler.
+- En Rust, il n'analyse pas le code écrit dans les arguments d'une macro (`assert_eq!(unsafe { … }, 5)`, par exemple), sans le signaler.
 - Un gros fichier généré peut allonger l'analyse de plusieurs minutes. Au-delà de 10 minutes, le contrôle échoue et le push d'un dépôt privé est refusé. Exclure ce fichier dans `.semgrepignore`, avec la raison en commentaire (`#`) au-dessus.
 - Une nouvelle règle du registre peut faire échouer le contrôle, ou refuser un push, sans changement de code.
 
