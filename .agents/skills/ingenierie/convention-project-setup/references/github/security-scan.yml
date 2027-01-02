@@ -55,7 +55,7 @@ jobs:
 
       # Readable table in the logs; the next step decides the job status.
       - name: Run OSV-Scanner (table)
-        uses: google/osv-scanner-action/osv-scanner-action@v2
+        uses: google/osv-scanner-action/osv-scanner-action@v2.8.1
         continue-on-error: true
         with:
           scan-args: |-
@@ -63,7 +63,7 @@ jobs:
             ./
 
       - name: Run OSV-Scanner (SARIF)
-        uses: google/osv-scanner-action/osv-scanner-action@v2
+        uses: google/osv-scanner-action/osv-scanner-action@v2.8.1
         with:
           scan-args: |-
             --format=sarif

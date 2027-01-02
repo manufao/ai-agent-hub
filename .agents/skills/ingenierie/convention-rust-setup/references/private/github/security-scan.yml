@@ -57,6 +57,7 @@ jobs:
 
       # Same options as .githooks/security-checks. --workspace: with a [package] in the
       # root Cargo.toml, cargo-deny would skip the members the root crate does not use.
+      # Only the Cargo.lock at the root is read: add a step per other one (working-directory).
       - name: Check RustSec advisories
         run: cargo deny --workspace --all-features --locked check advisories
 
