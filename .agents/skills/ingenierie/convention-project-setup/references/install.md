@@ -207,43 +207,43 @@ Ne pas lister un fichier de verrouillage commité dans `.gitignore` : OSV-Scanne
 }
 ```
 
-## Rapports de scan d'un dépôt privé
+## CI d'un dépôt privé
 
-L'onglet Security d'un dépôt privé demande l'offre payante GitHub Code Security. Sans elle, `security-scan.yml` garde des artefacts, avec une rétention courte (`retention-days: 3`). Dans `sast-scan`, remplacer l'étape `upload-sarif` (et retirer `security-events: write` du job) :
+Dépôt privé Node, ou projet Node pas encore publié sur GitHub (même test que pour les hooks) : `ci.yml` est commun, `security-scan.yml` vient de la variante privée. Projet Rust : étape 9 de `convention-rust-setup`.
 
-```yaml
-- name: Upload Semgrep SARIF Artifact
-  uses: actions/upload-artifact@v7
-  if: always()
-  with:
-    name: semgrep-results-${{ github.sha }}
-    path: semgrep.sarif
-    retention-days: 3
+```bash
+mkdir -p .github/workflows
+cp <skill>/references/github/ci.yml .github/workflows/
+cp <skill>/references/private/github/security-scan.yml .github/workflows/
 ```
 
-Dans `dependency-scan`, retirer l'étape `upload-sarif` et `security-events: write` : le tableau des journaux et le statut du job suffisent.
+Épingler ensuite chaque `uses:` sur un SHA (étape 9 du skill), avant de pousser : `security-checks` refuse une action qui reste sur un tag. Adapter la commande qui démarre l'application pour ZAP.
 
-Dans `zap-scan`, remplacer l'étape du scan ZAP par celle-ci, suivie de l'envoi du rapport :
+Ce qui tourne sur GitHub :
 
-```yaml
-- name: Run OWASP ZAP Baseline Scan
-  run: |
-    mkdir -p security-reports
-    chmod 777 security-reports
-    docker run --rm --network host \
-      -v $(pwd)/security-reports:/zap/wrk:rw \
-      ghcr.io/zaproxy/zaproxy:stable \
-      zap-baseline.py -t http://localhost:3000 \
-      -r zap-report.html -J zap-report.json -I || true
-    chmod 755 security-reports
+- Pull request ordinaire : « Lint, types and build » seulement. Les scans y apparaissent ignorés, sans consommer de minutes : le poste les a faits avant le push, sauf ZAP.
+- Pull request ouverte par Dependabot, qui ne passe pas par le poste : l'analyse des dépendances en plus. Une faille met ce contrôle en échec sans empêcher la fusion.
+- Après une fusion, chaque semaine et à la demande : secrets, dépendances, Semgrep et ZAP.
 
-- name: Upload ZAP Reports
-  uses: actions/upload-artifact@v7
-  if: always()
-  with:
-    name: zap-security-reports-${{ github.sha }}
-    path: security-reports/
-    retention-days: 3
-```
+L'onglet Security d'un dépôt privé demande l'offre payante GitHub Code Security : les rapports de Semgrep et de ZAP sont des artefacts gardés 3 jours, et celui des dépendances se lit dans le journal du job.
 
-L'artefact de `gitleaks-action` reste coupé (`GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'`) : sa rétention ne se règle pas.
+**Projet Node privé existant** : suivre cet ordre, pour qu'aucun contrôle ne manque à la fois sur le poste et sur GitHub.
+
+1. Installer les contrôles du poste (section « Hooks Git »), vérifier que `.githooks/security-checks HEAD .` réussit, et les fusionner dans la branche par défaut. Ne pas passer à la suite avant.
+2. Retirer les scans des contrôles requis. Modifier le ruleset en place, sans en créer un second : les autres réglages du projet sont gardés. Sans ruleset (liste vide ou accès refusé), passer au point suivant et le noter dans les « Écarts ».
+
+   ```bash
+   gh api repos/<owner>/<repo>/rulesets --jq '.[] | "\(.id) \(.name)"'
+   ruleset=$(mktemp)
+   gh api repos/<owner>/<repo>/rulesets/<id> --jq '
+     {name, target, enforcement, bypass_actors, conditions, rules}
+     | (.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks)
+       |= map(select(.context | IN(
+         "Secret Scanning (Gitleaks)", "Dependency Scanning (OSV-Scanner)",
+         "SAST (Semgrep)", "OWASP ZAP Scan (DAST)", "Security Summary") | not))' > "$ruleset"
+   cat "$ruleset" # relire : « Lint, types and build » est requis, les scans ne le sont plus
+   gh api -X PUT repos/<owner>/<repo>/rulesets/<id> --input "$ruleset"
+   ```
+
+   Adapter ces noms si le projet a renommé ses jobs. Un job supprimé mais encore requis resterait en attente et bloquerait toute fusion : c'est pourquoi le ruleset passe avant le workflow.
+3. Remplacer `security-scan.yml` par la variante, en reprenant les réglages propres au projet : branches, commande de démarrage et port pour ZAP, règles Semgrep, jobs ajoutés, SHA déjà épinglés. Un scan ajouté par le projet reçoit la même condition que les autres (`if: github.event_name != 'pull_request'`). Relire le diff avant de commiter.
