@@ -199,7 +199,7 @@ mkdir -p security
 cp <skill>/references/security/compose.yaml security/
 ```
 
-Un constat non accepté met le contrôle « SAST (Semgrep) » en échec. Sur un dépôt public, c'est aussi le cas sur une pull request, sans empêcher la fusion par lui-même : ce contrôle n'est pas requis. Pour lancer la même analyse sur le poste, Docker démarré :
+Un constat non accepté met le contrôle « SAST (Semgrep) » en échec. Sur un dépôt public, c'est aussi le cas sur une pull request, et ce contrôle est requis : la fusion est refusée. Pour lancer la même analyse sur le poste, Docker démarré :
 
 ```bash
 docker compose -p semgrep-<projet> -f security/compose.yaml up --exit-code-from semgrep semgrep
