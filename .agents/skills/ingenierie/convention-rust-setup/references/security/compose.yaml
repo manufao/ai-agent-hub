@@ -1,5 +1,6 @@
-# Code scan of a private repository, run by .githooks/security-checks before each push.
-# The parent folder is scanned, read-only: a copy of the pushed commit.
+# Code scan, described once: .githooks/security-checks runs the semgrep service before
+# each push of a private repository, security-scan.yml runs semgrep-report on GitHub.
+# The parent folder is scanned, read-only: a copy of the pushed commit, or the checkout.
 # No published port and no container name: several pushes can run at the same time.
 services:
   semgrep:
@@ -27,6 +28,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
+    # SARIF_OUTPUT is only set by semgrep-report: the same run then also writes that file.
     # Exit codes: 0 no finding, 10 finding, anything else a failure. Semgrep returns 1
     # for a finding, but Compose uses 1 for its own errors.
     # 600 seconds at most, so that an abandoned container stops on its own.
@@ -44,7 +46,23 @@ services:
           exit 20
         fi
         timeout -k 10 600 semgrep scan --error --metrics=off --disable-version-check --timeout 0 --jobs 4 \
+          $${SARIF_OUTPUT:+"--sarif-output=$$SARIF_OUTPUT"} \
           --config=p/security-audit --config=p/secrets --config=p/rust .
         status=$$?
         [ "$$status" -ne 1 ] || status=10
         exit "$$status"
+  # Same scan for GitHub Actions, plus a SARIF report. The workflow creates the folder
+  # first: one created by Docker would belong to root. The profile keeps this service
+  # out of a plain "docker compose up".
+  semgrep-report:
+    extends:
+      service: semgrep
+    profiles: [ci]
+    environment:
+      SARIF_OUTPUT: /report/semgrep.sarif
+    volumes:
+      - type: bind
+        source: ../semgrep-report
+        target: /report
+        bind:
+          create_host_path: false
