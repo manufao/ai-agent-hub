@@ -1,0 +1,87 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, Sundays at midnight UTC: new advisories hit unchanged code too.
+    - cron: '0 0 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Private repository: every job is billed, and .githooks/security-checks already runs
+# the secret, dependency and code scans before each push. An ordinary pull request skips
+# all the jobs below; none of them is a required check.
+jobs:
+  secret-scan:
+    name: Secret Scanning (Gitleaks)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Required for a repository owned by an organization (free key from gitleaks.io).
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          # The action masks secrets (--redact) but uploads its report as an
+          # artifact kept 90 days, a duration it does not let us change.
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
+
+  dependency-scan:
+    name: Dependency Scanning (cargo deny advisories)
+    # Dependabot does not go through the local hooks. Its pull requests are recognized
+    # by their author: github.actor changes when someone else pushes.
+    if: github.event_name != 'pull_request' || github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      # Same options as .githooks/security-checks. --workspace: with a [package] in the
+      # root Cargo.toml, cargo-deny would skip the members the root crate does not use.
+      - name: Check RustSec advisories
+        run: cargo deny --workspace --all-features --locked check advisories
+
+  sast-scan:
+    name: SAST (Semgrep)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Run Semgrep scan
+        run: |
+          semgrep scan --config="p/security-audit" --config="p/secrets" --config="p/rust" --text || true
+          echo "-------------------------------------------------------"
+          semgrep scan --error --sarif --output=semgrep.sarif --config="p/security-audit" --config="p/secrets" --config="p/rust"
+
+      # The Security tab of a private repository needs GitHub Code Security (paid):
+      # the findings are kept as a short-lived artifact instead.
+      - name: Upload Semgrep SARIF Artifact
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: semgrep-results-${{ github.sha }}
+          path: semgrep.sarif
+          retention-days: 3

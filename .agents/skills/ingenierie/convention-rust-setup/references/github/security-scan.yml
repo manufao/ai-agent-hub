@@ -51,12 +51,19 @@ jobs:
         with:
           tool: cargo-deny
 
+      # Same options as the security-checks hook of a private repository. --workspace:
+      # with a [package] in the root Cargo.toml, cargo-deny would skip the members the
+      # root crate does not use.
       - name: Check RustSec advisories
-        run: cargo deny --locked check advisories
+        run: cargo deny --workspace --all-features --locked check advisories
 
   sast-scan:
     name: SAST (Semgrep)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # upload-sarif publishes the findings to the Security tab
+      security-events: write
     container:
       image: semgrep/semgrep:latest
     steps:
@@ -69,16 +76,15 @@ jobs:
           echo "-------------------------------------------------------"
           semgrep scan --error --sarif --output=semgrep.sarif --config="p/security-audit" --config="p/secrets" --config="p/rust"
 
-      # Private repository: the Security tab needs GitHub Code Security, so the
-      # findings are kept as a short-lived artifact instead. Public repository:
-      # give the job `security-events: write` and upload the SARIF instead.
-      - name: Upload Semgrep SARIF Artifact
-        uses: actions/upload-artifact@v7
-        if: always()
+      # Public repository: findings go to the Security tab, not to a workflow file.
+      # Runs triggered by Dependabot (github.actor, whatever the event) and fork pull
+      # requests get a read-only token, so skip them.
+      - name: Upload Semgrep SARIF to the Security tab
+        uses: github/codeql-action/upload-sarif@v4
+        if: ${{ !cancelled() && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork != true }}
         with:
-          name: semgrep-results-${{ github.sha }}
-          path: semgrep.sarif
-          retention-days: 3
+          sarif_file: semgrep.sarif
+          category: semgrep
 
   security-summary:
     name: Security Summary
