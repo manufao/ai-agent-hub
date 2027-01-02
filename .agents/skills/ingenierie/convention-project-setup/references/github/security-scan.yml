@@ -87,23 +87,31 @@ jobs:
       contents: read
       # upload-sarif publishes the findings to the Security tab
       security-events: write
-    container:
-      image: semgrep/semgrep:latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # Image, rules and options live in security/compose.yaml, shared with the pre-push
+      # hook. Exit code 10: a finding that is not accepted. Any other one: a failure.
       - name: Run Semgrep scan
         run: |
-          semgrep scan --config="p/security-audit" --config="p/owasp-top-ten" --config="p/typescript" --config="p/react" --text || true
-          echo "-------------------------------------------------------"
-          semgrep scan --sarif --output=semgrep.sarif --config="p/security-audit" --config="p/owasp-top-ten" --config="p/typescript" --config="p/react"
+          mkdir -p semgrep-report
+          docker compose -f security/compose.yaml up --quiet-pull --no-log-prefix --no-color \
+            --exit-code-from semgrep-report semgrep-report
+
+      # GitHub does not read the SARIF mark of an accepted finding (nosemgrep) and would
+      # open an alert for it.
+      - name: Leave accepted findings out of the SARIF report
+        if: ${{ !cancelled() && hashFiles('semgrep-report/semgrep.sarif') != '' }}
+        run: |
+          jq '.runs[].results |= map(select((.suppressions // []) == []))' \
+            semgrep-report/semgrep.sarif > semgrep.sarif
 
       # Public repository: findings go to the Security tab, not to a workflow file.
       # Dependabot and fork pull requests get a read-only token, so skip them.
       - name: Upload Semgrep SARIF to the Security tab
         uses: github/codeql-action/upload-sarif@v4
-        if: ${{ !cancelled() && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork != true }}
+        if: ${{ !cancelled() && hashFiles('semgrep.sarif') != '' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork != true }}
         with:
           sarif_file: semgrep.sarif
           category: semgrep
